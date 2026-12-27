@@ -150,6 +150,9 @@ function esc(v) {
 }
 function hebrewError(e, fallback) {
   const m = e && e.message ? String(e.message) : "";
+  if (e && (e.code === "42501" || /permission denied/i.test(m))) {
+    return "הכניסה שלך נשמרה אבל הרשאות המסד עוד לא נפתחו. שני צריכה להריץ שוב את קוד ה SQL המעודכן ב Supabase ואז לרענן את הדף באותו טלפון. לא צריך להירשם מחדש ולא לבחור כינוי אחר.";
+  }
   return /[\u0590-\u05FF]/.test(m) ? m : fallback;
 }
 let toastTimer = null;
@@ -852,7 +855,7 @@ function render() {
     app.innerHTML = '<main class="wrap-narrow"><div class="hero sunset">' + logo(130) +
       "<h1>לצידך</h1></div>" +
       '<div class="card" style="text-align:center"><h2>משהו השתבש בטעינה</h2>' +
-      '<p class="muted" style="line-height:1.65">בדקי חיבור לאינטרנט ונסי שוב.</p>' +
+      '<p class="muted" style="line-height:1.65">אם כבר נכנסת מהטלפון הזה הכניסה שלך שמורה כאן. בדקי חיבור לאינטרנט ונסי שוב. לא צריך להירשם מחדש ולא לבחור כינוי אחר.</p>' +
       '<button class="btn btn-accent" data-action="retry" style="margin-top:1rem">נסי שוב</button></div></main>';
     return;
   }
@@ -888,7 +891,17 @@ async function ensurePrivateConv(otherId) {
 async function joinPilot(alias) {
   await ensureAnonymousSession();
   await api("rpc/join_pilot", { method:"POST", body:{ p_alias: alias } });
-  await loadAll();
+  try {
+    await loadAll();
+  } catch (e) {
+    // The profile already exists and the session is saved on this
+    // device. Say so plainly instead of sending her back to the
+    // join form, where the same nickname would look taken.
+    const err = new Error(hebrewError(e,
+      "הכניסה שלך נשמרה במכשיר הזה אבל הטעינה נכשלה. רענני את הדף באותו טלפון ונסי שוב. לא צריך להירשם מחדש."));
+    err.code = e && e.code;
+    throw err;
+  }
   if (!S.me) throw new Error("ההצטרפות לא הושלמה. נסי שוב.");
   S.screen = S.me.removed ? "removed" : "app";
   S.tab = "home";
@@ -1156,14 +1169,11 @@ async function boot() {
     S.screen = "welcome";
     render();
   } catch (e) {
-    if (session) {
-      await loadPilot();
-      S.screen = "welcome";
-      render();
-    } else {
-      S.screen = "error";
-      render();
-    }
+    // A saved session means she already entered on this device.
+    // Show a retry screen, not the join form, so she does not
+    // register again under a second nickname.
+    S.screen = "error";
+    render();
   }
 }
 boot();

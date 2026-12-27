@@ -417,6 +417,34 @@ drop policy if exists "answer buddy request" on public.buddy_requests;
 create policy "answer buddy request" on public.buddy_requests for update to authenticated
   using (to_id = public.my_profile_id()) with check (to_id = public.my_profile_id());
 
+-- ---------- table privileges ----------
+-- RLS policies alone are not enough. Newer Supabase projects do not
+-- expose SQL Editor tables to the Data API automatically, so without
+-- these grants every read fails with permission denied (42501) and
+-- the app stops right after tapping the join button, even though
+-- join_pilot already created the profile. RLS above still decides
+-- which rows each role can actually see or change. Safe to rerun:
+-- grants never delete data, and an entry already created on a phone
+-- opens on refresh after this runs, with no new registration.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.app_settings, public.rooms,
+  public.posts, public.comments to anon;
+grant select, update on public.profiles to authenticated;
+grant select, update on public.app_settings to authenticated;
+grant select, insert, update, delete on public.rooms to authenticated;
+grant select, insert, update, delete on public.posts to authenticated;
+grant select, insert, delete on public.comments to authenticated;
+grant select, insert, delete on public.post_hugs to authenticated;
+grant select, insert on public.conversations to authenticated;
+grant select, insert on public.conversation_members to authenticated;
+grant select, insert on public.messages to authenticated;
+grant select, insert, update, delete on public.diary_entries to authenticated;
+grant select, insert, update on public.reports to authenticated;
+grant select, insert, update on public.buddy_requests to authenticated;
+grant execute on function public.my_profile_id(),
+  public.is_active_member(), public.is_admin(), public.is_member(uuid)
+  to anon, authenticated;
+
 -- ---------- demo seed (fictional women, clearly marked is_demo) ----------
 insert into public.rooms (id, slug, name, description, stage, sort_order) values
   ('10000000-0000-4000-8000-000000000001', 'starting', 'תחילת הדרך', 'שאלות ראשונות בלי בושה ובלי שיפוט', 'תחילת הדרך', 1),
