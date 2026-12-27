@@ -22,7 +22,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:"Heebo",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+body{margin:0;font-family:"Heebo",system-ui,sans-serif;background:#F6ECFC;background:var(--bg);color:#3B145E;color:var(--text)}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:2.25rem}
 input,select,textarea{font:inherit;color:var(--text)}
 .wrap{max-width:48rem;margin:0 auto;padding:1rem 1rem 8rem}
@@ -83,11 +83,11 @@ label.lbl{display:block;font-weight:700;margin-bottom:.35rem}
 .msg.mine .bubble{background:var(--accent);color:var(--on-accent)}
 .msg .who{font-size:.75rem;font-weight:800;color:var(--accent)}
 .msg .when{font-size:.68rem;opacity:.75;margin-top:.2rem}
-.nav{position:fixed;inset-inline:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.nav{position:fixed;left:0;right:0;inset-inline:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
 .nav-inner{max-width:48rem;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.6rem 0 .55rem;font-size:.78rem;font-weight:600;color:var(--dim)}
 .nav button.on{color:var(--accent)}
-.toast{position:fixed;inset-inline:1rem;bottom:6.5rem;z-index:50;max-width:28rem;margin:0 auto;background:var(--text);color:var(--bg);border-radius:1rem;padding:.8rem 1.25rem;text-align:center;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.25);display:none}
+.toast{position:fixed;left:1rem;right:1rem;inset-inline:1rem;bottom:6.5rem;z-index:50;max-width:28rem;margin:0 auto;background:var(--text);color:var(--bg);border-radius:1rem;padding:.8rem 1.25rem;text-align:center;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.25);display:none}
 .toast.show{display:block}
 .rules{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.65rem;line-height:1.6}
 .rules li{display:flex;gap:.55rem}
@@ -107,6 +107,27 @@ h1.page{font-size:1.55rem;font-weight:800;margin:.5rem 0 .25rem}
 .truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room-grid{display:grid;grid-template-columns:1fr;gap:.85rem;margin-top:1.25rem}
 @media (min-width:36rem){.room-grid{grid-template-columns:1fr 1fr}}
+/* Tablet portrait and landscape: wider column, no clipping, no side scroll */
+@media (min-width:48rem){
+  .wrap{max-width:64rem;padding:1.5rem 2rem 8.5rem}
+  .wrap-narrow{max-width:44rem;padding:2rem 2rem 4rem}
+  .grid3{grid-template-columns:repeat(6,1fr)}
+  .nav-inner{max-width:64rem}
+  .nav button{font-size:.9rem;padding:.8rem 0 .7rem}
+  .modal-sheet{max-width:32rem}
+  .chat-box{max-height:55vh}
+  .hero h1{font-size:3.4rem}
+}
+@media (min-width:64rem){
+  .room-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-height:30rem) and (orientation:landscape){
+  .modal-sheet{max-height:94vh}
+  .chat-box{max-height:42vh}
+  .notif-popup{max-height:92vh;overflow-y:auto}
+}
+html,body{overflow-x:hidden}
+img,svg{max-width:100%}
 .room-card{background:var(--surface);border-radius:var(--radius);padding:1.25rem;text-align:right;box-shadow:0 2px 10px rgba(76,29,149,.07);width:100%}
 .room-icon{width:3rem;height:3rem;border-radius:1rem;display:flex;align-items:center;justify-content:center;color:#fff}
 .back-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface);color:var(--accent);font-weight:800;border-radius:999px;padding:.55rem 1.1rem;box-shadow:0 1px 5px rgba(76,29,149,.08)}
@@ -114,13 +135,127 @@ h1.page{font-size:1.55rem;font-weight:800;margin:.5rem 0 .25rem}
 .food-stats{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
 .food-stat{background:var(--bg);border-radius:1rem;padding:1rem;text-align:center}
 .food-stat b{display:block;font-size:1.5rem;font-weight:900;color:var(--accent)}
+.bell-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.bell-btn{position:relative;width:2.75rem;height:2.75rem;border-radius:999px;background:var(--surface);color:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(76,29,149,.1)}
+.bell-count{position:absolute;top:-.45rem;right:-.45rem;inset-inline-start:-.45rem;min-width:1.5rem;height:1.5rem;border-radius:999px;background:#FF2D55;color:#fff;font-size:.8rem;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 .35rem;border:2px solid #fff;box-shadow:0 4px 12px rgba(255,45,85,.55);z-index:2}
+.nav-badge{position:absolute;top:-.5rem;inset-inline-start:-.7rem;min-width:1.4rem;height:1.4rem;border-radius:999px;background:#FF2D55;color:#fff;font-size:.75rem;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 .3rem;border:2px solid #fff;box-shadow:0 4px 12px rgba(255,45,85,.55)}
+.chip-badge{min-width:1.35rem;height:1.35rem;border-radius:999px;background:#FF2D55;color:#fff;font-size:.72rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0 .3rem;border:2px solid #fff}
+@media (prefers-reduced-motion:no-preference){
+  .bell-count,.nav-badge{animation:badge-pop .45s ease}
+  @keyframes badge-pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+}
+.notif-popup{position:fixed;left:1rem;right:1rem;inset-inline:1rem;top:1rem;z-index:60;max-width:28rem;margin:0 auto;background:var(--surface);border-radius:var(--radius);padding:1rem;box-shadow:0 18px 44px rgba(59,20,94,.35),0 0 0 2px rgba(109,40,184,.35);display:none}
+.notif-popup.show{display:block}
+.modal-back{position:fixed;inset:0;z-index:55;background:rgba(20,5,35,.5);display:flex;align-items:flex-end;justify-content:center}
+.modal-sheet{background:var(--surface);width:100%;max-width:28rem;max-height:86vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:1.25rem;padding-bottom:calc(1.25rem + env(safe-area-inset-bottom));box-shadow:0 18px 44px rgba(0,0,0,.3)}
+@media (min-width:36rem){.modal-back{align-items:center}.modal-sheet{border-radius:28px}}
+.name-btn{font-weight:800;color:inherit;padding:0;text-align:right;min-height:0;text-decoration:underline;text-decoration-color:var(--accent2);text-decoration-thickness:2px;text-underline-offset:4px}
+.avatar-btn{padding:0;border-radius:999px;flex:none;min-height:0;line-height:0;box-shadow:0 0 0 2px rgba(109,40,184,.35)}
+.profile-rows{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.profile-row{background:var(--bg);border-radius:1rem;padding:.7rem .9rem}
+.profile-row dt{font-size:.75rem;font-weight:800;color:var(--dim)}
+.profile-row dd{margin:.15rem 0 0;font-weight:800}
+.notif-item{display:flex;gap:.75rem;width:100%;text-align:right;border-radius:1rem;padding:.85rem;margin-top:.6rem;background:var(--bg);align-items:flex-start}
+.notif-item.unread{background:var(--surface2);box-shadow:inset 0 0 0 1px rgba(109,40,184,.3)}
+.unread-dot{width:.75rem;height:.75rem;border-radius:999px;background:#FF2D55;flex:none;margin-top:.45rem;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(255,45,85,.5)}
 </style>
 </head>
-<body>
-<div id="app"><div class="loading"><div><p style="font-size:1.2rem;font-weight:800">טוענת את לצידך</p><p class="muted">רגע אחד קטן</p></div></div></div>
+<body style="background:#F6ECFC;color:#3B145E">
+<div id="app"><div class="loading" id="boot-loading"><div>
+<p style="font-size:1.6rem;font-weight:900;margin:0;color:#4C1D95">לצידך</p>
+<p style="font-size:1.2rem;font-weight:800">טוענת את לצידך</p>
+<p style="color:#7A6390">רגע אחד קטן. אם המסך לא מתקדם בדקי חיבור לאינטרנט.</p>
+</div></div></div>
+<noscript><div style="max-width:32rem;margin:2rem auto;padding:1.25rem;background:#FFFBFF;border-radius:24px;text-align:center;font-family:sans-serif">
+<h1 style="color:#4C1D95">לצידך</h1>
+<p>הדפדפן חוסם את הפעלת האפליקציה. הפעילי JavaScript בהגדרות הדפדפן ורענני את הדף, או פתחי את הקישור בדפדפן אחר.</p>
+</div></noscript>
+<script>
+/* Watchdog in plain old JavaScript. If the main script fails to parse
+   or the network hangs on an older tablet browser, she still gets a
+   clear Hebrew message and a retry button instead of a white screen. */
+(function () {
+  function showBootError() {
+    var app = document.getElementById("app");
+    if (!app || !document.getElementById("boot-loading")) return;
+    app.innerHTML =
+      '<div style="max-width:32rem;margin:2rem auto;padding:1.5rem;background:#FFFBFF;' +
+      'border-radius:24px;text-align:center;font-family:sans-serif;color:#3B145E">' +
+      '<h1 style="color:#4C1D95;margin:.2rem 0">לצידך</h1>' +
+      '<p style="font-weight:800;font-size:1.1rem">האפליקציה לא הצליחה להיטען במכשיר הזה</p>' +
+      '<p style="line-height:1.7;color:#7A6390">בדקי חיבור לאינטרנט ולחצי על ניסיון נוסף. ' +
+      'אם זה חוזר נסי לפתוח את הקישור בדפדפן מעודכן יותר. הכניסה שלך לא נמחקה.</p>' +
+      '<button onclick="location.reload()" style="background:#6D28B8;color:#fff;border:0;' +
+      'border-radius:999px;padding:.9rem 2rem;font-size:1.05rem;font-weight:800;cursor:pointer">' +
+      'ניסיון נוסף</button></div>';
+  }
+  window.__letsidekhBootError = showBootError;
+  window.addEventListener("error", function () {
+    setTimeout(showBootError, 300);
+  });
+  setTimeout(showBootError, 20000);
+})();
+</script>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="notif-popup" class="notif-popup" role="alert" aria-live="polite"></div>
 <script>
 "use strict";
+/* Small guards for older tablet browsers so the app shows a Hebrew
+   message instead of a white screen. */
+if (!Array.prototype.includes) {
+  Array.prototype.includes = function (v) { return this.indexOf(v) !== -1; };
+}
+if (!String.prototype.includes) {
+  String.prototype.includes = function (v) { return this.indexOf(v) !== -1; };
+}
+if (!Object.assign) {
+  Object.assign = function (target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var src = arguments[i] || {};
+      for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) target[k] = src[k];
+    }
+    return target;
+  };
+}
+if (window.Element && !Element.prototype.closest) {
+  Element.prototype.closest = function (sel) {
+    var el = this;
+    while (el && el.nodeType === 1) {
+      if (el.matches && el.matches(sel)) return el;
+      el = el.parentElement;
+    }
+    return null;
+  };
+}
+function fetchWithTimeout(url, options) {
+  if (typeof fetch !== "function") {
+    return Promise.reject(new Error(
+      "הדפדפן הזה ישן מדי לאפליקציה. פתחי את הקישור בדפדפן מעודכן יותר."));
+  }
+  var ms = 15000;
+  if (typeof AbortController === "function") {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, ms);
+    var opts = Object.assign({}, options || {}, { signal: controller.signal });
+    return fetch(url, opts).then(function (res) {
+      clearTimeout(timer); return res;
+    }, function (err) {
+      clearTimeout(timer);
+      if (err && err.name === "AbortError") {
+        throw new Error("החיבור איטי מדי. בדקי אינטרנט ונסי שוב.");
+      }
+      throw err;
+    });
+  }
+  return Promise.race([
+    fetch(url, options),
+    new Promise(function (_, reject) {
+      setTimeout(function () {
+        reject(new Error("החיבור איטי מדי. בדקי אינטרנט ונסי שוב."));
+      }, ms);
+    })
+  ]);
+}
 /* לצידך · פיילוט סגור · קובץ אחד ל GitHub ו Vercel
    מחובר לפרויקט Supabase של שני עם המפתח הציבורי בלבד.
    המפתח הסודי לא נמצא כאן ולא צריך אותו. */
@@ -131,11 +266,15 @@ const SESSION_KEY = "letsidekh-session-v1";
 const STAGES = ["תחילת הדרך","סבב IVF פעיל","ממתינה לתוצאות","בין סבבים","אחרי אובדן","שימור פוריות","הריון אחרי טיפולים"];
 const PATHS = ["IVF","הזרעה","תרומת ביצית","תרומת זרע","פונדקאות","שימור פוריות","עוד בודקת"];
 const COMMUNITIES = ["חילונית","מסורתית","דתית","חרדית","מעדיפה לא לומר"];
+const AGE_RANGES = ["","עד 25","26 עד 30","31 עד 35","36 עד 40","41 עד 45","מעל 45","מעדיפה לא לומר"];
+const MARITAL_STATUSES = ["","יחידנית","בזוגיות","נשואה","גרושה","אלמנה","מעדיפה לא לומר"];
 
 const S = {
   screen:"loading", tab:"home", me:null, profiles:[], rooms:[], posts:[],
   comments:[], hugs:[], convs:[], members:[], messages:[], diary:[],
   food:[], foodReady:true,
+  notifications:[], notifReady:true, showNotifs:false, profileViewId:null,
+  seenPopups:{}, popupId:null, notifSig:"", focusPostId:null, contentSig:"",
   buddies:[], reports:[], settings:null, pilot:null, pilotError:"",
   roomId:null, roomOpen:false, convId:null, openComments:null, reportFor:null,
   confirmRemove:null, confirmSignout:false, showAdmin:false,
@@ -213,7 +352,9 @@ const ICONS = {
   droplets:'<path d="M12 3.5c3 3.8 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6.2 5.5-10z"/>',
   utensils:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 1.8-2.5 4.5-2.5 7H17v11M17 3v7"/>',
   sparkles:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/>',
-  hand:'<path d="M7 11.5V6a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v6.5c0 4.4-2.8 8-7 8S4 16.6 3.4 12.6L2.6 8c-.2-1.2 1.4-1.9 2.2-1L7 9.5z"/>'
+  hand:'<path d="M7 11.5V6a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v6.5c0 4.4-2.8 8-7 8S4 16.6 3.4 12.6L2.6 8c-.2-1.2 1.4-1.9 2.2-1L7 9.5z"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+  x:'<path d="M5 5l14 14M19 5L5 19"/>'
 };
 function icon(name, size) {
   return '<svg width="' + (size || 20) + '" height="' + (size || 20) +
@@ -233,12 +374,20 @@ function logo(size) {
     '<path fill="#F26D8D" d="M134 52c26 0 44 20 40 44-3 18-21 28-40 24 17-14 21-33 13-48-8-14-24-19-39-13 7-5 17-7 26-7z"/>' +
     '<path fill="url(#lz-wave)" d="M6 124c52-20 116 6 188-38C152 128 68 140 6 124z"/></svg>';
 }
-function avatar(p, size) {
+function avatar(p, size, plain) {
   const s = size || 44;
   const letter = esc(((p && p.alias) || "?").slice(0, 1));
   const color = esc((p && p.color) || "#9D4E63");
-  return '<span class="avatar" aria-hidden="true" style="width:' + s + "px;height:" + s +
+  const circle = '<span class="avatar" aria-hidden="true" style="width:' + s + "px;height:" + s +
     "px;background:" + color + ";font-size:" + Math.round(s * 0.42) + 'px">' + letter + "</span>";
+  if (!p || !p.id || plain) return circle;
+  return '<button type="button" class="avatar-btn" data-action="open-profile" data-id="' + p.id +
+    '" aria-label="הפרופיל של ' + esc(p.alias) + '">' + circle + "</button>";
+}
+function nameBtn(p) {
+  if (!p) return "משתתפת";
+  return '<button type="button" class="name-btn" data-action="open-profile" data-id="' + p.id +
+    '" aria-label="הפרופיל של ' + esc(p.alias) + '">' + esc(p.alias) + "</button>";
 }
 function demoBadge(p) {
   return p && p.is_demo && !p.is_admin ? ' <span class="badge">דוגמה</span>' : "";
@@ -257,7 +406,7 @@ function apiError(body, status) {
   return err;
 }
 async function authRequest(path, body) {
-  const res = await fetch(SUPABASE_URL + path, {
+  const res = await fetchWithTimeout(SUPABASE_URL + path, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify(body || {})
@@ -309,7 +458,7 @@ async function api(path, options, retried) {
   };
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   if (opts.prefer) headers.Prefer = opts.prefer;
-  const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+  const res = await fetchWithTimeout(SUPABASE_URL + "/rest/v1/" + path, {
     method: opts.method || "GET",
     headers: headers,
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
@@ -371,9 +520,177 @@ async function loadAll() {
     S.food = [];
     S.foodReady = false;
   }
+  try {
+    S.notifications = await api(
+      "notifications?select=*&order=created_at.desc&limit=50") || [];
+    S.notifReady = true;
+  } catch (e) {
+    // Notifications arrive with the updated SQL. Until Shani reruns it
+    // the rest of the app keeps working without the bell popup.
+    S.notifications = [];
+    S.notifReady = false;
+  }
   if (!S.roomId && S.rooms[0]) S.roomId = S.rooms[0].id;
   S.msgSig = S.messages.length + ":" +
     (S.messages.length ? S.messages[S.messages.length - 1].id : "");
+  S.notifSig = S.notifications.filter(n => !n.read_at).map(n => n.id).join(",");
+  // A signature of everything another participant can change, so a new
+  // post in the room she is looking at appears on its own within a few
+  // seconds. Nobody has to leave the room or sign in again.
+  S.contentSig = [
+    S.posts.map(p => p.id + (p.hidden ? "h" : "")).join(","),
+    S.comments.map(c => c.id).join(","),
+    S.hugs.length,
+    S.profiles.map(p => p.id + (p.available_now ? "a" : "") +
+      (p.removed ? "r" : "")).join(","),
+    S.messages.length,
+    S.notifications.length
+  ].join("|");
+  maybeShowNotifPopup();
+}
+
+/* ---------- התראות על תגובות ---------- */
+function unreadNotifs() { return S.notifications.filter(n => !n.read_at); }
+function msgSeenAt() {
+  try { return Number(localStorage.getItem("letsidekh-msg-seen") || 0) || 0; }
+  catch (e) { return 0; }
+}
+function markMessagesSeen() {
+  const latest = S.messages.reduce((max, m) =>
+    Math.max(max, new Date(m.created_at).getTime() || 0), 0);
+  if (latest > msgSeenAt()) {
+    try { localStorage.setItem("letsidekh-msg-seen", String(latest)); } catch (e) {}
+  }
+}
+function unreadMessageCount() {
+  if (!S.me || S.tab === "messages") return 0;
+  const fromNotifs = S.notifications.filter(
+    n => !n.read_at && n.kind === "message").length;
+  const seen = msgSeenAt();
+  const unseen = S.messages.filter(m =>
+    m.sender_id !== S.me.id &&
+    (new Date(m.created_at).getTime() || 0) > seen).length;
+  return Math.max(fromNotifs, unseen);
+}
+function notifTitle(n) {
+  const actor = byId(n.actor_id);
+  const name = actor ? actor.alias : "משתתפת";
+  if (n.kind === "hug") return name + " שלחה לך חיבוק";
+  if (n.kind === "buddy") return name + " מבקשת להיות חברה שלך למסע";
+  if (n.kind === "buddy_result") return "תשובה מ" + name + " על בקשת החברה למסע";
+  if (n.kind === "message") {
+    const conv = S.convs.find(c => c.id === n.conversation_id);
+    return conv && conv.kind === "group"
+      ? name + " כתבה בצ׳אט המתנה לבטא"
+      : name + " שלחה לך הודעה";
+  }
+  const post = S.posts.find(p => p.id === n.post_id);
+  return post && S.me && post.author_id === S.me.id
+    ? name + " הגיבה לפוסט שלך"
+    : name + " הגיבה בשרשור שהשתתפת בו";
+}
+function notifWhere(n) {
+  if (n.kind === "buddy" || n.kind === "buddy_result") return "חברה למסע";
+  if (n.kind === "message") {
+    const conv = S.convs.find(c => c.id === n.conversation_id);
+    return conv && conv.kind === "group" ? "צ׳אט קבוצתי" : "שיחה פרטית";
+  }
+  const room = S.rooms.find(r => r.id === n.room_id);
+  return room ? "בחדר " + room.name : "";
+}
+function notifActionLabel(n) {
+  return n.kind === "message" ? "לפתיחת השיחה"
+    : n.kind === "buddy" || n.kind === "buddy_result" ? "לבקשות החברה למסע"
+    : n.kind === "hug" ? "לצפייה בפוסט" : "לצפייה בתגובה";
+}
+function pendingBuddy(n) {
+  return n.kind === "buddy" && n.buddy_request_id &&
+    S.buddies.some(r => r.id === n.buddy_request_id && r.status === "sent");
+}
+function notifBodyText(n) {
+  return n.kind === "hug" ? "על הפוסט שלך ״" + n.body + "״" : "״" + n.body + "״";
+}
+function maybeShowNotifPopup() {
+  if (!S.me || S.screen !== "app") return;
+  const fresh = unreadNotifs().find(n => !S.seenPopups[n.id]);
+  if (!fresh) return;
+  S.seenPopups[fresh.id] = true;
+  S.popupId = fresh.id;
+  const actor = byId(fresh.actor_id);
+  const el = document.getElementById("notif-popup");
+  el.innerHTML =
+    '<div class="row" style="align-items:flex-start">' + avatar(actor, 42) +
+    '<div class="grow"><div style="font-weight:800">' + icon("bell",15) + " " +
+    esc(notifTitle(fresh)) + "</div>" +
+    '<div class="small muted">' + esc(notifWhere(fresh)) + " · " +
+    timeLabel(fresh.created_at) + "</div>" +
+    '<p style="line-height:1.6;margin:.4rem 0 0;overflow-wrap:anywhere">' +
+    esc(notifBodyText(fresh)) + "</p></div>" +
+    '<button class="icon-btn" data-action="popup-close" aria-label="סגירת ההתראה" ' +
+    'style="width:2.25rem;height:2.25rem">' + icon("x",16) + "</button></div>" +
+    (pendingBuddy(fresh)
+      ? '<div style="display:flex;gap:.6rem;margin-top:.85rem">' +
+        '<button class="btn purple-btn" data-action="buddy-approve" data-id="' +
+        fresh.buddy_request_id + '" style="flex:1">אשרי חברה למסע</button>' +
+        '<button class="btn-soft" data-action="buddy-decline" data-id="' +
+        fresh.buddy_request_id + '" style="padding:.8rem 1.4rem">דחי</button></div>'
+      : '<button class="btn purple-btn" data-action="popup-open" data-id="' + fresh.id +
+        '" style="margin-top:.85rem">' + notifActionLabel(fresh) + "</button>");
+  el.classList.add("show");
+}
+function hideNotifPopup() {
+  S.popupId = null;
+  const el = document.getElementById("notif-popup");
+  el.classList.remove("show");
+  el.innerHTML = "";
+}
+async function openNotification(id) {
+  const n = S.notifications.find(x => x.id === id);
+  hideNotifPopup();
+  S.showNotifs = false;
+  if (!n) { render(); return; }
+  if (n.kind === "buddy" || n.kind === "buddy_result") {
+    S.tab = "journey";
+    render();
+    window.scrollTo(0, 0);
+    if (!n.read_at && n.kind === "buddy_result") {
+      try {
+        await patchRow("notifications", n.id, { read_at: new Date().toISOString() });
+        await loadAll(); render();
+      } catch (e) { /* תישאר לא נקראה */ }
+    }
+    return;
+  }
+  if (n.kind === "message" && n.conversation_id) {
+    S.tab = "messages";
+    S.convId = n.conversation_id;
+    render();
+    window.scrollTo(0, 0);
+    if (!n.read_at) {
+      try {
+        await patchRow("notifications", n.id, { read_at: new Date().toISOString() });
+        await loadAll();
+        render();
+      } catch (e) { /* תישאר לא נקראה וננסה שוב */ }
+    }
+    return;
+  }
+  S.tab = "community";
+  S.roomId = n.room_id;
+  S.roomOpen = true;
+  S.openComments = n.post_id;
+  render();
+  const el = document.getElementById("post-" + n.post_id);
+  if (el) el.scrollIntoView({ behavior:"smooth", block:"center" });
+  if (!n.read_at) {
+    try {
+      await patchRow("notifications", n.id, { read_at: new Date().toISOString() });
+      await loadAll();
+      render();
+      const again = document.getElementById("post-" + n.post_id);
+      if (again) again.scrollIntoView({ block:"center" });
+    } catch (e) { /* ההתראה תישאר לא נקראה וננסה שוב בפתיחה הבאה */ }
+  }
 }
 async function reload(msg) {
   await loadAll();
@@ -469,9 +786,11 @@ function postCard(post, showRoom) {
   const hugs = S.hugs.filter(h => h.post_id === post.id);
   const hugged = S.me && hugs.some(h => h.profile_id === S.me.id);
   const comments = S.comments.filter(c => c.post_id === post.id);
-  let html = '<article class="card" style="margin-top:.85rem"><div class="row">' +
+  let html = '<article class="card" id="post-' + post.id + '" style="margin-top:.85rem' +
+    (S.focusPostId === post.id ? ";box-shadow:0 0 0 2px rgba(109,40,184,.5)" : "") +
+    '"><div class="row">' +
     avatar(author, 40) +
-    '<div class="grow"><div style="font-weight:800">' + esc(author ? author.alias : "משתתפת") +
+    '<div class="grow"><div>' + nameBtn(author) +
     demoBadge(author) + "</div>" +
     '<div class="small muted">' + esc(author ? author.stage : "") +
     (showRoom && room ? " · " + esc(room.name) : "") + " · " + timeLabel(post.created_at) + "</div></div>" +
@@ -500,8 +819,8 @@ function postCard(post, showRoom) {
     comments.forEach(c => {
       const ca = byId(c.author_id);
       html += '<div class="comment">' + avatar(ca, 30) +
-        '<div class="bubble"><div class="small" style="font-weight:800">' +
-        esc(ca ? ca.alias : "משתתפת") + demoBadge(ca) + "</div>" +
+        '<div class="bubble"><div class="small">' +
+        nameBtn(ca) + demoBadge(ca) + "</div>" +
         '<div class="small" style="line-height:1.55;overflow-wrap:anywhere">' + esc(c.body) + "</div></div></div>";
     });
     html += '<form class="send-row" data-form="comment" data-id="' + post.id + '">' +
@@ -547,7 +866,7 @@ function homeHtml() {
   }
   available.slice(0, 4).forEach(p => {
     html += '<div class="now-item">' + avatar(p, 44) +
-      '<div class="grow"><div style="font-weight:800">' + esc(p.alias) +
+      '<div class="grow"><div>' + nameBtn(p) +
       (p.is_admin ? ' <span class="badge">מנהלת</span>' : "") + "</div>" +
       '<div class="small" style="opacity:.92">' + esc(p.stage) +
       (p.city ? " · " + esc(p.city) : "") + "</div></div>" +
@@ -691,16 +1010,38 @@ function messagesHtml() {
   let html = '<h1 class="page">הודעות</h1>' +
     '<p class="muted" style="line-height:1.65;margin:0">שיחות פרטיות עם משתתפות הפיילוט וצ׳אט המתנה לבטא של כולן יחד.</p>' +
     '<div class="chips" aria-label="בחירת שיחה">' +
-    S.convs.map(c =>
-      '<button class="chip' + (active && c.id === active.id ? " on" : "") +
-      '" data-action="open-conv" data-id="' + c.id + '" aria-label="שיחה עם ' +
-      esc(convLabel(c)) + '">' + icon(c.kind === "group" ? "users" : "message",15) +
-      " " + esc(convLabel(c)) + "</button>").join("") + "</div>";
+    S.convs.map(c => {
+      const unreadHere = S.notifications.filter(
+        n => !n.read_at && n.kind === "message" &&
+          n.conversation_id === c.id).length;
+      return '<button class="chip' + (active && c.id === active.id ? " on" : "") +
+        '" data-action="open-conv" data-id="' + c.id + '" aria-label="שיחה עם ' +
+        esc(convLabel(c)) +
+        (unreadHere > 0 ? ", " + unreadHere + " הודעות לא נקראו" : "") + '">' +
+        icon(c.kind === "group" ? "users" : "message",15) +
+        " " + esc(convLabel(c)) +
+        (unreadHere > 0
+          ? ' <span class="chip-badge" aria-hidden="true">' + unreadHere + "</span>"
+          : "") +
+        "</button>";
+    }).join("") + "</div>";
   if (!active) {
     return html + '<div class="empty">אין שיחות עדיין. בחרי אישה זמינה במסך הבית והתחילי לדבר.</div>';
   }
   const msgs = S.messages.filter(m => m.conversation_id === active.id);
-  html += '<section class="card" aria-label="חלון השיחה" style="margin-top:0"><div class="chat-box" id="chat-box">';
+  html += '<section class="card" aria-label="חלון השיחה" style="margin-top:0">';
+  if (active.kind === "private") {
+    const other = byId(convMembers(active.id).find(id => id !== S.me.id));
+    if (other) {
+      html += '<div class="row" style="border-bottom:1px solid var(--border);padding-bottom:.85rem;margin-bottom:.85rem">' +
+        avatar(other, 44) +
+        '<div class="grow"><div>' + nameBtn(other) + "</div>" +
+        '<div class="small muted">' +
+        (other.available_now ? "זמינה עכשיו לשיחה" : esc(other.stage)) +
+        " · לחצי על השם לפרופיל הקצר</div></div></div>";
+    }
+  }
+  html += '<div class="chat-box" id="chat-box">';
   if (msgs.length === 0) {
     html += '<p class="muted" style="text-align:center;padding:1.5rem 0">עוד לא דיברתן. מילה ראשונה קטנה יכולה לפתוח לב.</p>';
   }
@@ -711,7 +1052,7 @@ function messagesHtml() {
       (mine ? "" : avatar(sender, 30)) +
       '<div class="bubble">' +
       (!mine && active.kind === "group"
-        ? '<div class="who">' + esc(sender ? sender.alias : "משתתפת") + "</div>" : "") +
+        ? '<div class="who">' + nameBtn(sender) + "</div>" : "") +
       "<div>" + esc(m.body) + '</div><div class="when">' + timeLabel(m.created_at) + "</div></div></div>";
   });
   html += '</div><form class="send-row" data-form="message" data-id="' + active.id +
@@ -738,8 +1079,46 @@ function journeyHtml() {
   const today = new Date().toISOString().slice(0, 10);
   const faithRoom = S.rooms.find(r => r.name === "אמונה ותפילה");
   const bodyRoom = S.rooms.find(r => r.name === "תזונה וגוף");
+  const incomingBuddies = S.buddies.filter(r => r.to_id === me.id && r.status === "sent");
+  const myBuddies = S.buddies.filter(r => r.status === "accepted");
   let html = '<h1 class="page">המסע שלי</h1>' +
-    '<p class="muted" style="margin:0">היומן שלך פרטי. רק את רואה אותו.</p>' +
+    '<p class="muted" style="margin:0">היומן שלך פרטי. רק את רואה אותו.</p>';
+  if (incomingBuddies.length || myBuddies.length) {
+    html += '<section class="card" aria-label="בקשות חברה למסע" ' +
+      'style="box-shadow:0 0 0 2px rgba(109,40,184,.3)">' +
+      '<h2>' + icon("hand",20) + " חברה למסע" +
+      (incomingBuddies.length
+        ? ' <span class="chip-badge" aria-hidden="true">' + incomingBuddies.length + "</span>"
+        : "") + "</h2>" +
+      '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem">';
+    incomingBuddies.forEach(r => {
+      const from = byId(r.from_id);
+      html += '<div style="background:var(--bg);border-radius:1rem;padding:1rem">' +
+        '<div class="row">' + avatar(from, 44) +
+        '<div class="grow"><div>' + nameBtn(from) + "</div>" +
+        '<div class="small muted">מבקשת להיות חברה שלך למסע</div></div></div>' +
+        '<div style="display:flex;gap:.5rem;margin-top:.85rem">' +
+        '<button class="btn purple-btn" data-action="buddy-approve" data-id="' + r.id +
+        '" aria-label="אשרי את בקשת החברה למסע של ' + esc(from ? from.alias : "המשתתפת") +
+        '" style="flex:1;padding:.75rem">אשרי</button>' +
+        '<button class="btn-soft" data-action="buddy-decline" data-id="' + r.id +
+        '" aria-label="דחי את בקשת החברה למסע של ' + esc(from ? from.alias : "המשתתפת") +
+        '" style="padding:.75rem 1.6rem">דחי</button></div></div>';
+    });
+    myBuddies.forEach(r => {
+      const other = byId(r.from_id === me.id ? r.to_id : r.from_id);
+      if (!other) return;
+      html += '<div class="row" style="background:var(--bg);border-radius:1rem;padding:.75rem">' +
+        avatar(other, 44) +
+        '<div class="grow"><div>' + nameBtn(other) + "</div>" +
+        '<div class="small" style="color:var(--accent);font-weight:700">חברה שלך למסע</div></div>' +
+        '<button class="btn-soft" data-action="start-chat" data-id="' + other.id +
+        '" aria-label="דברי עם ' + esc(other.alias) +
+        '" style="background:var(--accent);color:var(--on-accent)">לדבר</button></div>';
+    });
+    html += "</div></section>";
+  }
+  html += 
     '<section class="card" aria-label="חברה למסע"><h2>' + icon("hand",20) + " חברה למסע בשבילך</h2>" +
     '<p class="small muted" style="margin:0">התאמה לפי שלב הטיפול והזמינות לשיחה.</p>' +
     '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem">';
@@ -749,10 +1128,15 @@ function journeyHtml() {
   matches.forEach(p => {
     html += '<div class="row" style="background:var(--bg);border-radius:1rem;padding:.75rem">' +
       avatar(p, 44) +
-      '<div class="grow"><div style="font-weight:800">' + esc(p.alias) +
+      '<div class="grow"><div>' + nameBtn(p) +
       (p.stage === me.stage ? ' <span class="small" style="color:var(--accent);font-weight:700">באותו שלב כמוך</span>' : "") +
-      '</div><div class="small muted">' + esc(p.stage) + " · " + esc(p.community) +
-      (p.city ? " · " + esc(p.city) : "") + "</div></div>" +
+      '</div><div class="small muted">' +
+      esc([p.stage,
+        p.profile_public === false ? "" : p.marital_status,
+        p.profile_public === false ? "" : p.community,
+        p.profile_public === false ? "" : p.city]
+        .filter(v => v && v !== "מעדיפה לא לומר").join(" · ")) +
+      "</div></div>" +
       (requested.has(p.id)
         ? '<span class="badge" style="padding:.5rem .8rem">' + icon("check",14) + " נשלחה</span>"
         : '<button class="btn-soft" data-action="buddy" data-id="' + p.id +
@@ -836,6 +1220,26 @@ function profileHtml() {
     '<select id="profile-community" class="input">' + optionsHtml(COMMUNITIES, me.community) + "</select></div>" +
     '<div class="field"><label class="lbl" for="profile-city">עיר</label>' +
     '<input id="profile-city" class="input" maxlength="40" value="' + esc(me.city) + '" /></div></div>' +
+    '<div style="background:var(--bg);border-radius:1rem;padding:1rem;margin-top:1rem">' +
+    '<h3 style="margin:0">הפרופיל הקצר שלך</h3>' +
+    '<p class="small muted" style="line-height:1.65;margin:.4rem 0 0">כשמשתתפת לוחצת על השם או התמונה שלך ייפתח פרופיל קצר עם מה שבחרת לשתף כאן. אפשר להשאיר ריק או לבחור מעדיפה לא לומר וזה לא יוצג.</p>' +
+    '<div class="grid2">' +
+    '<div class="field"><label class="lbl" for="profile-marital">מצב משפחתי</label>' +
+    '<select id="profile-marital" class="input">' +
+    MARITAL_STATUSES.map(v => '<option value="' + esc(v) + '"' +
+      (v === (me.marital_status || "") ? " selected" : "") + ">" +
+      (v === "" ? "לא לבחור" : esc(v)) + "</option>").join("") + "</select></div>" +
+    '<div class="field"><label class="lbl" for="profile-age">טווח גיל</label>' +
+    '<select id="profile-age" class="input">' +
+    AGE_RANGES.map(v => '<option value="' + esc(v) + '"' +
+      (v === (me.age_range || "") ? " selected" : "") + ">" +
+      (v === "" ? "לא לבחור" : esc(v)) + "</option>").join("") + "</select></div></div>" +
+    '<div class="field"><label class="lbl" for="profile-looking">מה את מחפשת כאן בקצרה</label>' +
+    '<input id="profile-looking" class="input" maxlength="120" value="' +
+    esc(me.looking_for || "") + '" placeholder="למשל חברה למסע אוזן קשבת או מידע וניסיון" /></div>' +
+    '<label class="check"><input type="checkbox" id="profile-public"' +
+    (me.profile_public === false ? "" : " checked") + " />" +
+    "<span>להציג את הפרטים שלי בפרופיל הקצר. אם מכבים יופיעו רק הכינוי ושלב הטיפול.</span></label></div>" +
     '<div class="field"><label class="lbl" for="profile-bio">כמה מילים עלייך</label>' +
     '<textarea id="profile-bio" class="input" rows="2" maxlength="240">' + esc(me.bio) + "</textarea></div>" +
     '<button type="submit" class="btn purple-btn" style="margin-top:1rem">שמרי פרופיל</button></form>';
@@ -881,7 +1285,7 @@ function adminHtml() {
   participants.forEach(p => {
     html += '<div class="row" style="background:var(--bg);border-radius:1rem;padding:.75rem;margin-top:.5rem">' +
       avatar(p, 38) +
-      '<div class="grow"><div style="font-weight:800">' + esc(p.alias) +
+      '<div class="grow"><div>' + nameBtn(p) +
       (p.removed ? ' <span class="badge">הגישה הוסרה</span>' : "") + "</div>" +
       '<div class="small muted">' + esc(p.stage) + (p.available_now ? " · זמינה עכשיו" : "") + "</div></div>";
     if (p.removed) {
@@ -938,17 +1342,145 @@ function adminHtml() {
   }
   return html + "</section>";
 }
+function bellRowHtml() {
+  const unread = unreadNotifs().length;
+  return '<div class="bell-row"><p class="small" style="font-weight:800;color:var(--dim);margin:0">' +
+    (unread > 0 ? "יש לך " + unread + " התראות חדשות" : "לצידך") + "</p>" +
+    '<button class="bell-btn" data-action="open-notifications" aria-label="' +
+    (unread > 0 ? "התראות, " + unread + " חדשות" : "התראות") + '">' + icon("bell",21) +
+    (unread > 0 ? '<span class="bell-count" aria-hidden="true">' + unread + "</span>" : "") +
+    "</button></div>";
+}
+function notificationsHtml() {
+  if (!S.showNotifs) return "";
+  const unread = unreadNotifs().length;
+  let html = '<div class="modal-back"><div class="modal-sheet" role="dialog" aria-modal="true" aria-label="התראות">' +
+    '<div class="row">' + icon("bell",22) +
+    '<h2 class="grow" style="margin:0;font-size:1.15rem;font-weight:800">ההתראות שלי</h2>' +
+    '<button class="icon-btn" data-action="close-notifications" aria-label="סגירת ההתראות" ' +
+    'style="width:2.25rem;height:2.25rem;background:var(--surface2);color:var(--dim)">' +
+    icon("x",16) + "</button></div>";
+  if (!S.notifReady) {
+    html += '<p class="muted" style="line-height:1.65">ההתראות ייפתחו אחרי ששני תריץ שוב את קוד ה SQL המעודכן ב Supabase.</p>';
+  } else if (S.notifications.length === 0) {
+    html += '<p class="muted" style="line-height:1.65;text-align:center;padding:1rem 0">' +
+      "עוד אין התראות. כשמישהי תגיב לפוסט שלך תשלח חיבוק או הודעה תקפוץ לך התראה כאן.</p>";
+  } else {
+    if (unread > 0) {
+      html += '<button class="btn btn-soft" data-action="notif-mark-all" ' +
+        'style="width:100%;margin-top:.85rem;padding:.7rem">סמני הכול כנקרא</button>';
+    }
+    S.notifications.forEach(n => {
+      const actor = byId(n.actor_id);
+      const inner = avatar(actor, 38, true) +
+        '<span class="grow"><span style="font-weight:800">' + esc(notifTitle(n)) + "</span>" +
+        '<span class="small muted" style="display:block">' + esc(notifWhere(n)) +
+        " · " + timeLabel(n.created_at) + "</span>" +
+        '<span style="display:block;line-height:1.6;margin-top:.25rem;overflow-wrap:anywhere">' +
+        esc(notifBodyText(n)) + "</span>" +
+        (pendingBuddy(n)
+          ? '<span style="display:flex;gap:.5rem;margin-top:.7rem">' +
+            '<button class="btn purple-btn" data-action="buddy-approve" data-id="' +
+            n.buddy_request_id + '" aria-label="אשרי את בקשת החברה למסע של ' +
+            esc(actor ? actor.alias : "המשתתפת") + '" style="flex:1;padding:.65rem">אשרי</button>' +
+            '<button class="btn-soft" data-action="buddy-decline" data-id="' +
+            n.buddy_request_id + '" aria-label="דחי את בקשת החברה למסע של ' +
+            esc(actor ? actor.alias : "המשתתפת") + '" style="padding:.65rem 1.3rem">דחי</button></span>'
+          : "") +
+        "</span>" +
+        (n.read_at ? "" : '<span class="unread-dot" aria-hidden="true"></span>');
+      html += pendingBuddy(n)
+        ? '<div class="notif-item' + (n.read_at ? "" : " unread") + '">' + inner + "</div>"
+        : '<button class="notif-item' + (n.read_at ? "" : " unread") +
+          '" data-action="notif-open" data-id="' + n.id +
+          '" aria-label="' + esc(notifTitle(n)) + ". " + notifActionLabel(n) + '">' +
+          inner + "</button>";
+    });
+  }
+  return html + "</div></div>";
+}
+function profileCardHtml() {
+  const p = byId(S.profileViewId);
+  if (!p || !S.me) return "";
+  const mine = p.id === S.me.id;
+  const shown = v => v && String(v).trim() !== "" && v !== "מעדיפה לא לומר";
+  const isPublic = p.profile_public !== false;
+  const rows = [];
+  if (isPublic || mine) {
+    if (shown(p.marital_status)) rows.push(["מצב משפחתי", p.marital_status]);
+    if (shown(p.age_range)) rows.push(["גיל", p.age_range]);
+    if (shown(p.stage)) rows.push(["שלב טיפול", p.stage]);
+    if (shown(p.path)) rows.push(["מסלול", p.path]);
+    if (shown(p.community)) rows.push(["שיוך קהילתי", p.community]);
+    if (shown(p.city)) rows.push(["עיר", p.city]);
+  }
+  let html = '<div class="modal-back"><div class="modal-sheet" role="dialog" aria-modal="true" ' +
+    'aria-label="הפרופיל של ' + esc(p.alias) + '">' +
+    '<div class="row" style="align-items:flex-start">' + avatar(p, 68, true) +
+    '<div class="grow"><h2 style="margin:0;font-size:1.5rem;font-weight:800">' + esc(p.alias) +
+    demoBadge(p) +
+    (p.is_admin ? ' <span class="badge">מנהלת הפיילוט</span>' : "") + "</h2>" +
+    '<p class="muted" style="font-weight:700;margin:.2rem 0 0">' +
+    (p.available_now ? "זמינה עכשיו לשיחה" : esc(p.stage)) + "</p></div>" +
+    '<button class="icon-btn" data-action="close-profile" aria-label="סגירת הפרופיל" ' +
+    'style="width:2.25rem;height:2.25rem;background:var(--surface2);color:var(--dim)">' +
+    icon("x",16) + "</button></div>";
+  if (!isPublic && !mine) {
+    html += '<p class="muted" style="background:var(--bg);border-radius:1rem;padding:1rem;line-height:1.65">' +
+      esc(p.alias) + " בחרה לשמור את הפרטים שלה לעצמה. אפשר עדיין לכתוב לה ולהכיר בקצב שלה.</p>";
+  } else {
+    if (rows.length) {
+      html += '<dl class="profile-rows">' + rows.map(r =>
+        '<div class="profile-row"><dt>' + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"
+      ).join("") + "</dl>";
+    }
+    if (shown(p.looking_for)) {
+      html += '<div style="background:var(--surface2);border-radius:1rem;padding:1rem;margin-top:.75rem">' +
+        '<div class="small" style="font-weight:800;color:var(--accent)">מה היא מחפשת כאן</div>' +
+        '<p style="font-weight:700;line-height:1.65;margin:.3rem 0 0;overflow-wrap:anywhere">' +
+        esc(p.looking_for) + "</p></div>";
+    }
+    if (shown(p.bio)) {
+      html += '<p style="line-height:1.7;overflow-wrap:anywhere">' + esc(p.bio) + "</p>";
+    }
+    if (rows.length <= 1 && !shown(p.looking_for) && !shown(p.bio)) {
+      html += '<p class="muted" style="line-height:1.65">היא עוד לא שיתפה פרטים בפרופיל. מילה חמה יכולה לפתוח היכרות.</p>';
+    }
+  }
+  if (mine) {
+    html += '<button class="btn purple-btn" data-action="profile-edit-mine" style="margin-top:1.1rem">לעריכת הפרופיל שלי</button>';
+  } else if (isReal(p) && !p.removed) {
+    html += '<div style="display:flex;gap:.6rem;margin-top:1.1rem">' +
+      '<button class="btn purple-btn" data-action="profile-chat" data-id="' + p.id +
+      '" aria-label="דברי עם ' + esc(p.alias) + '" style="flex:1">' + icon("message",18) +
+      " לדבר איתה</button>" +
+      '<button class="btn-soft" data-action="profile-hug" data-id="' + p.id +
+      '" aria-label="שלחי חיבוק רך ל' + esc(p.alias) + '" style="padding:.8rem 1.2rem">' +
+      icon("heart",18) + " חיבוק רך</button></div>";
+  } else {
+    html += '<p class="small muted" style="text-align:center;font-weight:700;margin-top:1.1rem">זו משתתפת לדוגמה להמחשה בלבד.</p>';
+  }
+  return html + "</div></div>";
+}
 function navHtml() {
   const tabs = [
     ["home","בית","home"], ["community","קהילה","users"],
     ["journey","המסע שלי","book"], ["messages","הודעות","message"],
     ["profile","פרופיל","user"]
   ];
+  if (S.tab === "messages") markMessagesSeen();
+  const unreadMsgs = unreadMessageCount();
   return '<nav class="nav" aria-label="ניווט ראשי"><div class="nav-inner">' +
     tabs.map(t =>
-      '<button data-action="tab" data-tab="' + t[0] + '" aria-label="' + t[1] + '"' +
-      (S.tab === t[0] ? ' class="on" aria-current="page"' : "") + ">" +
-      icon(t[2], 23) + t[1] + "</button>").join("") +
+      '<button data-action="tab" data-tab="' + t[0] + '" aria-label="' + t[1] +
+      (t[0] === "messages" && unreadMsgs > 0
+        ? ", " + unreadMsgs + " לא נקראו" : "") + '"' +
+      (S.tab === t[0] ? ' class="on" aria-current="page"' : "") +
+      ' style="position:relative"><span style="position:relative;display:inline-flex">' +
+      icon(t[2], 23) +
+      (t[0] === "messages" && unreadMsgs > 0
+        ? '<span class="nav-badge" aria-hidden="true">' + unreadMsgs + "</span>" : "") +
+      "</span>" + t[1] + "</button>").join("") +
     "</div></nav>";
 }
 function render() {
@@ -970,7 +1502,8 @@ function render() {
   else if (S.tab === "messages") body = messagesHtml();
   else if (S.tab === "journey") body = journeyHtml();
   else body = profileHtml();
-  app.innerHTML = '<main class="wrap">' + body + "</main>" + navHtml();
+  app.innerHTML = '<main class="wrap">' + bellRowHtml() + body + "</main>" +
+    navHtml() + notificationsHtml() + profileCardHtml();
   const box = document.getElementById("chat-box");
   if (box) box.scrollTop = box.scrollHeight;
 }
@@ -1010,6 +1543,7 @@ async function joinPilot(alias) {
   S.screen = S.me.removed ? "removed" : "app";
   S.tab = "home";
   render();
+  maybeShowNotifPopup();
   toast(S.me.is_admin
     ? "ברוכה הבאה שני. את מנהלת הפיילוט. עכשיו אפשר לשלוח את הקישור בוואטסאפ."
     : "ברוכה הבאה ללצידך. את בפנים.");
@@ -1017,7 +1551,8 @@ async function joinPilot(alias) {
 async function signOut() {
   saveSession(null);
   S.me = null; S.profiles = []; S.posts = []; S.convs = []; S.messages = [];
-  S.food = []; S.roomOpen = false;
+  S.food = []; S.roomOpen = false; S.notifications = []; S.seenPopups = {};
+  S.showNotifs = false; S.profileViewId = null; hideNotifPopup();
   S.confirmSignout = false; S.joinError = "";
   await loadPilot();
   S.screen = "welcome";
@@ -1068,10 +1603,15 @@ document.addEventListener("submit", async e => {
   if (kind === "comment") {
     const body = S.commentDraft.trim();
     if (!body) { toast("כתבי תגובה לפני השליחה."); return; }
+    const post = S.posts.find(p => p.id === form.dataset.id);
+    const author = post ? byId(post.author_id) : null;
     await act(async () => {
       await insertRow("comments", { post_id:form.dataset.id, author_id:S.me.id, body:body });
       S.commentDraft = "";
-    }, "", "התגובה לא נשמרה. נסי שוב.");
+    }, author && author.id !== S.me.id && isReal(author) && !author.removed
+      ? "התגובה נשלחה. תקפוץ ל" + author.alias + " התראה על התגובה שלך."
+      : "התגובה נשלחה.",
+    "התגובה לא נשמרה. נסי שוב.");
     return;
   }
   if (kind === "message") {
@@ -1114,10 +1654,29 @@ document.addEventListener("submit", async e => {
   if (kind === "profile") {
     const alias = val("profile-alias");
     if (alias.length < 2) { toast("בחרי כינוי של שתי אותיות לפחות."); return; }
-    await act(() => patchRow("profiles", S.me.id, {
+    const base = {
       alias:alias, name:alias, stage:val("profile-stage"), path:val("profile-path"),
       community:val("profile-community"), city:val("profile-city"), bio:val("profile-bio")
-    }), "הפרופיל שלך עודכן.", "העדכון נכשל. ייתכן שהכינוי תפוס. נסי כינוי אחר.");
+    };
+    const pubEl = document.getElementById("profile-public");
+    await act(async () => {
+      try {
+        await patchRow("profiles", S.me.id, Object.assign({}, base, {
+          marital_status:val("profile-marital"), age_range:val("profile-age"),
+          looking_for:val("profile-looking"),
+          profile_public: pubEl ? pubEl.checked : true
+        }));
+      } catch (e) {
+        // Short profile columns arrive with the updated SQL. Until it
+        // runs, save the rest of the profile instead of failing.
+        if (e && (e.code === "PGRST204" || /column/i.test(e.message || ""))) {
+          await patchRow("profiles", S.me.id, base);
+          toast("הפרופיל נשמר. פרטי הפרופיל הקצר ייפתחו אחרי ששני תריץ שוב את קוד ה SQL המעודכן ב Supabase.");
+          return;
+        }
+        throw e;
+      }
+    }, "הפרופיל שלך עודכן.", "העדכון נכשל. ייתכן שהכינוי תפוס. נסי כינוי אחר.");
   }
 });
 
@@ -1129,16 +1688,20 @@ document.addEventListener("click", async e => {
   if (action === "retry") { boot(); return; }
   if (action === "tab") {
     S.tab = btn.dataset.tab;
+    S.focusPostId = null;
     if (S.tab === "community") S.roomOpen = false;
     render(); window.scrollTo(0, 0);
     try { await loadAll(); render(); } catch (err) { /* נשארים עם מה שיש */ }
     return;
   }
   if (action === "open-room") {
-    S.roomId = id; S.roomOpen = true; S.tab = "community"; render(); window.scrollTo(0, 0);
+    S.roomId = id; S.roomOpen = true; S.tab = "community"; S.focusPostId = null;
+    render(); window.scrollTo(0, 0);
     return;
   }
-  if (action === "back-rooms") { S.roomOpen = false; render(); window.scrollTo(0, 0); return; }
+  if (action === "back-rooms") {
+    S.roomOpen = false; S.focusPostId = null; render(); window.scrollTo(0, 0); return;
+  }
   if (action === "open-conv") { S.convId = id; render(); return; }
   if (action === "toggle-comments") {
     S.openComments = S.openComments === id ? null : id;
@@ -1150,6 +1713,46 @@ document.addEventListener("click", async e => {
   if (action === "signout-cancel") { S.confirmSignout = false; render(); return; }
   if (action === "signout") { await signOut(); return; }
   if (action === "admin-toggle") { S.showAdmin = !S.showAdmin; render(); return; }
+  if (action === "open-notifications") { S.showNotifs = true; render(); return; }
+  if (action === "close-notifications") { S.showNotifs = false; render(); return; }
+  if (action === "popup-close") { hideNotifPopup(); render(); return; }
+  if (action === "popup-open" || action === "notif-open") {
+    S.focusPostId = null;
+    const n = S.notifications.find(x => x.id === id);
+    if (n) S.focusPostId = n.post_id;
+    await openNotification(id);
+    return;
+  }
+  if (action === "notif-mark-all") {
+    await act(async () => {
+      await api("notifications?recipient_id=eq." + encodeURIComponent(S.me.id) +
+        "&read_at=is.null",
+        { method:"PATCH", body:{ read_at:new Date().toISOString() } });
+    }, "כל ההתראות סומנו כנקראו.", "לא הצלחנו לסמן את ההתראות. נסי שוב.");
+    return;
+  }
+  if (action === "open-profile") { S.profileViewId = id; render(); return; }
+  if (action === "close-profile") { S.profileViewId = null; render(); return; }
+  if (action === "profile-edit-mine") {
+    S.profileViewId = null; S.tab = "profile"; render(); window.scrollTo(0, 0); return;
+  }
+  if (action === "profile-chat") {
+    S.profileViewId = null;
+    const convId = await act(() => ensurePrivateConv(id), "",
+      "לא הצלחנו לפתוח שיחה. אפשר לדבר רק עם משתתפת אמיתית בפיילוט.");
+    if (convId) { S.convId = convId; S.tab = "messages"; render(); }
+    return;
+  }
+  if (action === "profile-hug") {
+    await act(async () => {
+      const convId = await ensurePrivateConv(id);
+      await insertRow("messages", {
+        conversation_id:convId, sender_id:S.me.id,
+        body:"שולחת לך חיבוק רך. בלי מילים מיותרות. אני לצידך."
+      });
+    }, "החיבוק הרך נשלח. הוא מחכה לה בהודעות.", "החיבוק לא נשלח. נסי שוב.");
+    return;
+  }
   if (action === "remove-open") { S.confirmRemove = id; render(); return; }
   if (action === "remove-cancel") { S.confirmRemove = null; render(); return; }
 
@@ -1203,9 +1806,30 @@ document.addEventListener("click", async e => {
     return;
   }
   if (action === "buddy") {
+    const target = byId(id);
     await act(() => insertRow("buddy_requests", {
       from_id:S.me.id, to_id:id, status:"sent"
-    }), "בקשת החברה למסע נשלחה.", "הבקשה לא נשלחה. ייתכן שכבר שלחת לה בקשה.");
+    }), target
+      ? "הבקשה נשלחה ל" + target.alias + ". תקפוץ לה התראה עם סימן אדום והיא תוכל לאשר או לדחות."
+      : "בקשת החברה למסע נשלחה.",
+    "הבקשה לא נשלחה. ייתכן שכבר שלחת לה בקשה.");
+    return;
+  }
+  if (action === "buddy-approve" || action === "buddy-decline") {
+    const accept = action === "buddy-approve";
+    const request = S.buddies.find(r => r.id === id);
+    hideNotifPopup();
+    S.showNotifs = false;
+    const convId = await act(async () => {
+      await patchRow("buddy_requests", id,
+        { status: accept ? "accepted" : "declined" });
+      if (accept && request) return ensurePrivateConv(request.from_id);
+      return null;
+    }, accept
+      ? "אישרת את בקשת החברה למסע. אפשר לדבר איתה בהודעות."
+      : "הבקשה נדחתה בעדינות. היא תקבל הודעה.",
+    "התשובה לא נשמרה. נסי שוב.");
+    if (accept && convId) { S.convId = convId; S.tab = "messages"; render(); }
     return;
   }
   if (action === "diary-delete") {
@@ -1261,24 +1885,46 @@ document.addEventListener("click", async e => {
   }
 });
 
-/* הודעות חדשות מופיעות לבד בלי לרענן את הדף */
+/* הודעות והתראות חדשות מופיעות לבד בלי לרענן את הדף */
 setInterval(async () => {
-  if (S.screen !== "app" || S.tab !== "messages" || document.hidden || S.busy) return;
-  const before = S.msgSig;
+  if (S.screen !== "app" || document.hidden || S.busy) return;
+  const beforeContent = S.contentSig;
   try {
     await loadAll();
-    if (S.msgSig !== before) {
-      const input = document.getElementById("chat-input");
-      const focused = input && document.activeElement === input;
-      const pos = focused ? input.selectionStart : null;
+    if (S.contentSig !== beforeContent) {
+      // Do not rerender over a form she is typing in. The popup still
+      // jumps, and the bell count updates on the next screen change.
+      const active = document.activeElement;
+      const typing = active && /INPUT|TEXTAREA|SELECT/.test(active.tagName) &&
+        !(active.dataset && active.dataset.draft) && active.id !== "chat-input";
+      if (typing) return;
+      const activeEl = document.activeElement;
+      const focusId = activeEl && activeEl.id ? activeEl.id : "";
+      const pos = activeEl && typeof activeEl.selectionStart === "number"
+        ? activeEl.selectionStart : null;
+      const scrollY = window.scrollY || 0;
       render();
-      if (focused) {
-        const next = document.getElementById("chat-input");
-        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) {} }
+      if (focusId) {
+        const next = document.getElementById(focusId);
+        if (next) {
+          next.focus();
+          if (pos !== null) { try { next.setSelectionRange(pos, pos); } catch (e) {} }
+        }
+      } else if (S.tab !== "messages") {
+        window.scrollTo(0, scrollY);
       }
     }
   } catch (e) { /* ננסה שוב בסבב הבא */ }
 }, 5000);
+
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || S.screen !== "app" || S.busy) return;
+  try { await loadAll(); render(); } catch (e) { /* נשארים עם מה שיש */ }
+});
+window.addEventListener("focus", async () => {
+  if (S.screen !== "app" || S.busy) return;
+  try { await loadAll(); render(); } catch (e) { /* נשארים עם מה שיש */ }
+});
 
 async function boot() {
   S.screen = "loading";
@@ -1291,6 +1937,7 @@ async function boot() {
       if (S.me) {
         S.screen = S.me.removed ? "removed" : "app";
         render();
+        maybeShowNotifPopup();
         return;
       }
     }

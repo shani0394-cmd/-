@@ -126,6 +126,120 @@ create table if not exists public.reports (
   created_at timestamptz not null default now()
 );
 
+-- Short profile details each woman chooses to share. Empty or
+-- "מעדיפה לא לומר" means hidden, and profile_public=false hides all
+-- of them from the short profile card.
+alter table public.profiles add column if not exists age_range text not null default '';
+alter table public.profiles add column if not exists marital_status text not null default '';
+alter table public.profiles add column if not exists looking_for text not null default '';
+alter table public.profiles add column if not exists profile_public boolean not null default true;
+
+-- In-app notifications. A comment, a hug on a post, or a private
+-- or group message creates one for the women it concerns, so a popup
+-- for everyone who already commented in the thread, so a popup jumps
+-- for her inside the app. Only the recipient can read her own.
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  recipient_id uuid not null references public.profiles (id) on delete cascade,
+  actor_id uuid not null references public.profiles (id) on delete cascade,
+  kind text not null default 'comment',
+  post_id uuid references public.posts (id) on delete cascade,
+  room_id uuid references public.rooms (id) on delete cascade,
+  comment_id uuid references public.comments (id) on delete cascade,
+  conversation_id uuid references public.conversations (id) on delete cascade,
+  buddy_request_id uuid,
+  body text not null default '' check (char_length(body) <= 200),
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_recipient_idx
+  on public.notifications (recipient_id, created_at desc);
+alter table public.notifications
+  add column if not exists conversation_id uuid
+  references public.conversations (id) on delete cascade;
+alter table public.notifications
+  add column if not exists buddy_request_id uuid;
+
+create or replace function public.notify_comment()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  target_post public.posts;
+begin
+  select * into target_post from public.posts where id = new.post_id;
+  if target_post is null then
+    return new;
+  end if;
+  insert into public.notifications
+    (recipient_id, actor_id, kind, post_id, room_id, comment_id, body)
+  select distinct recipient.id, new.author_id, 'comment',
+         target_post.id, target_post.room_id, new.id, left(new.body, 200)
+  from (
+    select target_post.author_id as id
+    union
+    select c.author_id from public.comments c
+    where c.post_id = new.post_id and c.id <> new.id
+  ) targets
+  join public.profiles recipient on recipient.id = targets.id
+  where recipient.id <> new.author_id
+    and not recipient.is_demo
+    and not recipient.removed;
+  return new;
+end;
+$$;
+drop trigger if exists notify_comment on public.comments;
+create trigger notify_comment
+  after insert on public.comments
+  for each row execute function public.notify_comment();
+
+-- A hug on a post notifies the post author, like a comment does.
+create or replace function public.notify_hug()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  target_post public.posts;
+begin
+  select * into target_post from public.posts where id = new.post_id;
+  if target_post is null or target_post.author_id = new.profile_id then
+    return new;
+  end if;
+  insert into public.notifications
+    (recipient_id, actor_id, kind, post_id, room_id, body)
+  select recipient.id, new.profile_id, 'hug',
+         target_post.id, target_post.room_id, left(target_post.body, 200)
+  from public.profiles recipient
+  where recipient.id = target_post.author_id
+    and not recipient.is_demo
+    and not recipient.removed;
+  return new;
+end;
+$$;
+drop trigger if exists notify_hug on public.post_hugs;
+create trigger notify_hug
+  after insert on public.post_hugs
+  for each row execute function public.notify_hug();
+
+-- A private or group message notifies every other member of the
+-- conversation, with a link back to that conversation.
+create or replace function public.notify_message()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.notifications
+    (recipient_id, actor_id, kind, conversation_id, body)
+  select recipient.id, new.sender_id, 'message',
+         new.conversation_id, left(new.body, 200)
+  from public.conversation_members member
+  join public.profiles recipient on recipient.id = member.profile_id
+  where member.conversation_id = new.conversation_id
+    and recipient.id <> new.sender_id
+    and not recipient.is_demo
+    and not recipient.removed;
+  return new;
+end;
+$$;
+drop trigger if exists notify_message on public.messages;
+create trigger notify_message
+  after insert on public.messages
+  for each row execute function public.notify_message();
+
 create table if not exists public.buddy_requests (
   id uuid primary key default gen_random_uuid(),
   from_id uuid not null references public.profiles (id) on delete cascade,
@@ -145,6 +259,54 @@ create index if not exists food_profile_idx on public.food_entries (profile_id, 
 -- Shani can enter as שני even though a demo שני exists.
 create unique index if not exists profiles_real_alias_idx
   on public.profiles (lower(alias)) where not is_demo;
+
+-- A journey buddy request notifies the woman who was chosen, and her
+-- answer notifies the sender. She approves or declines in the app.
+create or replace function public.notify_buddy_request()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.notifications
+    (recipient_id, actor_id, kind, buddy_request_id, body)
+  select recipient.id, new.from_id, 'buddy', new.id,
+         'מבקשת להיות חברה שלך למסע. אפשר לאשר או לדחות.'
+  from public.profiles recipient
+  where recipient.id = new.to_id
+    and not recipient.is_demo
+    and not recipient.removed;
+  return new;
+end;
+$$;
+drop trigger if exists notify_buddy_request on public.buddy_requests;
+create trigger notify_buddy_request
+  after insert on public.buddy_requests
+  for each row execute function public.notify_buddy_request();
+
+create or replace function public.notify_buddy_result()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = old.status or new.status not in ('accepted', 'declined') then
+    return new;
+  end if;
+  update public.notifications set read_at = now()
+  where recipient_id = new.to_id and buddy_request_id = new.id and read_at is null;
+  insert into public.notifications
+    (recipient_id, actor_id, kind, buddy_request_id, body)
+  select recipient.id, new.to_id, 'buddy_result', new.id,
+         case when new.status = 'accepted'
+           then 'אישרה את בקשת החברה למסע. אפשר להתחיל לדבר.'
+           else 'לא יכולה כרגע להיות חברה למסע. זה לא אישי.' end
+  from public.profiles recipient
+  where recipient.id = new.from_id
+    and not recipient.is_demo
+    and not recipient.removed;
+  return new;
+end;
+$$;
+drop trigger if exists notify_buddy_result on public.buddy_requests;
+create trigger notify_buddy_result
+  after update of status on public.buddy_requests
+  for each row execute function public.notify_buddy_result();
+
 
 -- ---------- helpers ----------
 create or replace function public.my_profile_id()
@@ -315,6 +477,7 @@ alter table public.diary_entries enable row level security;
 alter table public.food_entries enable row level security;
 alter table public.reports enable row level security;
 alter table public.buddy_requests enable row level security;
+alter table public.notifications enable row level security;
 
 drop policy if exists "read demo or member profiles" on public.profiles;
 create policy "read demo or member profiles" on public.profiles for select
@@ -425,6 +588,16 @@ drop policy if exists "admin updates reports" on public.reports;
 create policy "admin updates reports" on public.reports for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+-- Notifications are personal: only the recipient reads them and marks
+-- them read. Rows are created by the notify_comment trigger only.
+drop policy if exists "own notifications only" on public.notifications;
+create policy "own notifications only" on public.notifications for select to authenticated
+  using (recipient_id = public.my_profile_id());
+drop policy if exists "mark own notifications read" on public.notifications;
+create policy "mark own notifications read" on public.notifications for update to authenticated
+  using (recipient_id = public.my_profile_id())
+  with check (recipient_id = public.my_profile_id());
+
 drop policy if exists "buddy requests mine" on public.buddy_requests;
 create policy "buddy requests mine" on public.buddy_requests for select to authenticated
   using (from_id = public.my_profile_id() or to_id = public.my_profile_id());
@@ -460,6 +633,7 @@ grant select, insert, update, delete on public.diary_entries to authenticated;
 grant select, insert, update, delete on public.food_entries to authenticated;
 grant select, insert, update on public.reports to authenticated;
 grant select, insert, update on public.buddy_requests to authenticated;
+grant select, update on public.notifications to authenticated;
 grant execute on function public.my_profile_id(),
   public.is_active_member(), public.is_admin(), public.is_member(uuid)
   to anon, authenticated;
@@ -491,6 +665,21 @@ insert into public.profiles (id, name, alias, stage, path, community, city, bio,
   ('20000000-0000-4000-8000-000000000007', 'טל', 'טל', 'שימור פוריות', 'שימור פוריות', 'חילונית', 'הרצליה', 'מקפיאה ביציות ובונה עתיד בקצב שלי.', '#EC4899', true, true),
   ('20000000-0000-4000-8000-000000000008', 'אביגיל', 'אביגיל', 'סבב IVF פעיל', 'תרומת ביצית', 'חרדית', 'בני ברק', 'מבקשת פרטיות מלאה ושיחה עדינה. תודה על המקום הבטוח.', '#A78BFA', false, true)
 on conflict (id) do nothing;
+
+-- Fictional short-profile details for the demo women only.
+update public.profiles set age_range = v.age_range, marital_status = v.marital_status,
+  looking_for = v.looking_for
+from (values
+  ('20000000-0000-4000-8000-000000000001'::uuid, '36 עד 40', 'יחידנית', 'ללוות נשים במסע ולבנות קהילה חמה'),
+  ('20000000-0000-4000-8000-000000000002'::uuid, '31 עד 35', 'בזוגיות', 'אוזן קשבת בלילות של המתנה'),
+  ('20000000-0000-4000-8000-000000000003'::uuid, '26 עד 30', 'נשואה', 'חיזוק ותפילה יחד'),
+  ('20000000-0000-4000-8000-000000000004'::uuid, '31 עד 35', 'יחידנית', 'מידע וניסיון ממי שכבר עברה את זה'),
+  ('20000000-0000-4000-8000-000000000005'::uuid, '36 עד 40', 'בזוגיות', 'חברה למסע שמבינה בלי הסברים'),
+  ('20000000-0000-4000-8000-000000000006'::uuid, '41 עד 45', 'נשואה', 'להחזיק תקווה לאחרות'),
+  ('20000000-0000-4000-8000-000000000007'::uuid, '26 עד 30', 'יחידנית', 'נשים שמקפיאות ביציות כמוני'),
+  ('20000000-0000-4000-8000-000000000008'::uuid, '31 עד 35', 'נשואה', 'שיחה עדינה ופרטיות מלאה')
+) as v(id, age_range, marital_status, looking_for)
+where public.profiles.id = v.id and public.profiles.is_demo;
 
 insert into public.posts (id, room_id, author_id, body, is_demo) values
   ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000002', 'מחר שאיבה. אני יודעת את כל השלבים בעל פה ועדיין הלב דופק. מי ערה איתי הערב?', true),
