@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="לצידך. קהילה סגורה ותומכת לנשים בטיפולי פוריות. בכל שלב במסע, יש מי שמבינה אותך." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234C1D95'/%3E%3Ccircle cx='38' cy='30' r='11' fill='%23fff'/%3E%3Ccircle cx='66' cy='38' r='8' fill='%23F26D8D'/%3E%3Cpath d='M50 82C34 68 24 58 24 46c0-8 6-13 13-13 6 0 10 3 13 8 3-5 7-8 13-8 7 0 13 5 13 13 0 12-10 22-26 36z' fill='%23F59E6C'/%3E%3C/svg%3E" />
+<title>לצידך</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap');
+:root{
+  color-scheme:light dark;
+  --bg:#F6ECFC;--surface:#FFFBFF;--surface2:#F1E2FA;--text:#3B145E;--dim:#7A6390;
+  --border:#E7D3F5;--accent:#6D28B8;--accent-deep:#4C1D95;--accent2:#F26D8D;
+  --sunset:#F59E6C;--soft-yellow:#FCD9A8;--sage:#7A8B6F;--on-accent:#fff;--radius:24px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#221033;--surface:#2E1745;--surface2:#3B2057;--text:#F7EFFF;--dim:#C9B3E0;
+  --border:#4E2F73;--accent:#A855F7;--accent-deep:#D8B4FE;--accent2:#FB8FAB;--sunset:#FDBA74;
+  --soft-yellow:#FDE68A;--sage:#A8C3A0}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Heebo",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:2.25rem}
+input,select,textarea{font:inherit;color:var(--text)}
+.wrap{max-width:48rem;margin:0 auto;padding:1rem 1rem 8rem}
+.wrap-narrow{max-width:36rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+.sunset{background:radial-gradient(ellipse 90% 55% at 50% 28%,rgba(252,217,168,.95),rgba(252,217,168,0) 62%),linear-gradient(180deg,#FDEFF7 0%,#F6DFF7 34%,#E9CFF8 62%,#D9B8F2 100%)}
+@media (prefers-color-scheme:dark){
+  .sunset{background:radial-gradient(ellipse 90% 55% at 50% 28%,rgba(245,158,108,.4),rgba(245,158,108,0) 62%),linear-gradient(180deg,#3B2057 0%,#2E1745 55%,#221033 100%)}
+}
+.hero{border-radius:28px;padding:1.4rem 1.25rem 1.6rem;text-align:center;box-shadow:0 10px 30px rgba(76,29,149,.14)}
+.hero h1{margin:.1rem 0;font-size:3rem;font-weight:900;color:var(--accent-deep);letter-spacing:-.02em}
+.tagline{font-size:1.25rem;font-weight:700;line-height:1.45;margin:.35rem 0}
+.muted{color:var(--dim)}
+.small{font-size:.875rem}
+.card{background:var(--surface);border-radius:var(--radius);padding:1.25rem;box-shadow:0 2px 10px rgba(76,29,149,.07);margin-top:1.25rem}
+.card h2{margin:0 0 .5rem;font-size:1.125rem;font-weight:800}
+.btn{display:block;width:100%;border-radius:999px;padding:.95rem 1.25rem;font-weight:800;font-size:1.05rem;text-align:center}
+.btn:disabled{opacity:.6;cursor:wait}
+.purple-btn{background:linear-gradient(135deg,#8B3DDB,#6D28B8 55%,#4C1D95);color:#fff;box-shadow:0 10px 24px rgba(109,40,184,.35)}
+.btn-accent{background:var(--accent);color:var(--on-accent)}
+.btn-soft{background:var(--surface2);color:var(--accent);font-weight:700;border-radius:999px;padding:.6rem 1.1rem}
+.btn-white{background:#fff;color:var(--accent);font-weight:800;border-radius:999px;padding:.6rem 1.15rem}
+.input{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:1rem;padding:.8rem 1rem;outline:none}
+.input:focus{border-color:var(--accent)}
+label.lbl{display:block;font-weight:700;margin-bottom:.35rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.chip{border-radius:999px;padding:.55rem 1rem;font-weight:600;background:var(--surface);color:var(--dim);box-shadow:0 1px 5px rgba(76,29,149,.08)}
+.chip.on{background:var(--accent);color:var(--on-accent)}
+.badge{display:inline-block;border-radius:999px;background:var(--surface2);color:var(--accent);padding:.1rem .6rem;font-size:.75rem;font-weight:700;vertical-align:middle}
+.pill{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;background:rgba(255,255,255,.72);color:var(--accent);padding:.3rem .8rem;font-size:.8rem;font-weight:700}
+@media (prefers-color-scheme:dark){.pill{background:rgba(255,255,255,.14);color:var(--text)}}
+.avatar{flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;font-weight:800}
+.row{display:flex;align-items:center;gap:.75rem}
+.grow{flex:1;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.25rem}
+.shortcut{background:var(--surface);border-radius:var(--radius);padding:1rem .5rem;font-weight:700;box-shadow:0 2px 10px rgba(76,29,149,.07);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--text)}
+.shortcut svg{color:var(--accent)}
+.shortcut span{font-size:.9rem;line-height:1.25}
+.now{background:linear-gradient(270deg,#4C1D95,#6D28B8 55%,#9333EA);color:#fff;border-radius:var(--radius);padding:1.25rem;box-shadow:0 12px 28px rgba(76,29,149,.3);margin-top:1.25rem}
+.now h2{margin:0;font-size:1.25rem;font-weight:800}
+.now .sub{opacity:.92;font-size:.9rem;margin:.25rem 0 1rem}
+.now-item{display:flex;align-items:center;gap:.75rem;background:rgba(255,255,255,.15);border-radius:1rem;padding:.75rem;margin-top:.75rem}
+.icon-btn{flex:none;width:2.75rem;height:2.75rem;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--accent)}
+.now .icon-btn{background:rgba(255,255,255,.2);color:#fff}
+.post-actions{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.action-chip{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.55rem 1rem;font-weight:600;background:var(--surface2);color:var(--accent)}
+.action-chip.on{background:var(--accent);color:var(--on-accent)}
+.comments{border-top:1px solid var(--border);margin-top:1rem;padding-top:1rem;display:flex;flex-direction:column;gap:.75rem}
+.comment{display:flex;gap:.6rem}
+.comment .bubble{background:var(--bg);border-radius:1rem;padding:.5rem .8rem}
+.send-row{display:flex;gap:.5rem;margin-top:.75rem}
+.send-row .input{border-radius:999px}
+.send-btn{flex:none;width:3rem;height:3rem;border-radius:999px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center}
+.send-btn:disabled{opacity:.6}
+.chat-box{max-height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:.75rem;padding-bottom:.5rem}
+.msg{display:flex;gap:.5rem}
+.msg.mine{flex-direction:row-reverse}
+.msg .bubble{max-width:80%;border-radius:1.4rem;padding:.6rem 1rem;background:var(--bg);line-height:1.55;overflow-wrap:anywhere}
+.msg.mine .bubble{background:var(--accent);color:var(--on-accent)}
+.msg .who{font-size:.75rem;font-weight:800;color:var(--accent)}
+.msg .when{font-size:.68rem;opacity:.75;margin-top:.2rem}
+.nav{position:fixed;inset-inline:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.nav-inner{max-width:48rem;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.6rem 0 .55rem;font-size:.78rem;font-weight:600;color:var(--dim)}
+.nav button.on{color:var(--accent)}
+.toast{position:fixed;inset-inline:1rem;bottom:6.5rem;z-index:50;max-width:28rem;margin:0 auto;background:var(--text);color:var(--bg);border-radius:1rem;padding:.8rem 1.25rem;text-align:center;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.25);display:none}
+.toast.show{display:block}
+.rules{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.65rem;line-height:1.6}
+.rules li{display:flex;gap:.55rem}
+.rules svg{flex:none;margin-top:.25rem;color:var(--accent)}
+.error{color:var(--accent);font-weight:800;margin-top:.75rem;line-height:1.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media (max-width:30rem){.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-top:.85rem}
+.check{display:flex;align-items:flex-start;gap:.7rem;font-weight:600;line-height:1.55;margin-top:1rem;cursor:pointer}
+.check input{width:1.25rem;height:1.25rem;margin-top:.2rem;accent-color:#6D28B8;flex:none}
+h1.page{font-size:1.55rem;font-weight:800;margin:.5rem 0 .25rem}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:1.6rem 0 .75rem}
+.section-head h2{margin:0;font-size:1.125rem;font-weight:800}
+.link-btn{color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:.2rem}
+.empty{background:var(--surface);border-radius:var(--radius);padding:1.5rem;text-align:center;color:var(--dim);margin-top:1rem;line-height:1.6}
+.loading{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5rem}
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><div><p style="font-size:1.2rem;font-weight:800">טוענת את לצידך</p><p class="muted">רגע אחד קטן</p></div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* לצידך · פיילוט סגור · קובץ אחד ל GitHub ו Vercel
+   מחובר לפרויקט Supabase של שני עם המפתח הציבורי בלבד.
+   המפתח הסודי לא נמצא כאן ולא צריך אותו. */
+const SUPABASE_URL = "https://minqfnepjojqdjatcing.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aRiFY9Ak2P1ZBaQVO--DQQ_K2W3ECca";
+const SESSION_KEY = "letsidekh-session-v1";
+
+const STAGES = ["תחילת הדרך","סבב IVF פעיל","ממתינה לתוצאות","בין סבבים","אחרי אובדן","שימור פוריות","הריון אחרי טיפולים"];
+const PATHS = ["IVF","הזרעה","תרומת ביצית","תרומת זרע","פונדקאות","שימור פוריות","עוד בודקת"];
+const COMMUNITIES = ["חילונית","מסורתית","דתית","חרדית","מעדיפה לא לומר"];
+
+const S = {
+  screen:"loading", tab:"home", me:null, profiles:[], rooms:[], posts:[],
+  comments:[], hugs:[], convs:[], members:[], messages:[], diary:[],
+  buddies:[], reports:[], settings:null, pilot:null, pilotError:"",
+  roomId:null, convId:null, openComments:null, reportFor:null,
+  confirmRemove:null, confirmSignout:false, showAdmin:false,
+  joinError:"", busy:false, msgDraft:"", commentDraft:"", postDraft:"",
+  msgSig:""
+};
+
+let session = null;
+try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
+function saveSession(s) {
+  session = s;
+  try {
+    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    else localStorage.removeItem(SESSION_KEY);
+  } catch (e) { /* הכניסה תישאר בזיכרון עד סגירת הדף */ }
+}
+
+function esc(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function hebrewError(e, fallback) {
+  const m = e && e.message ? String(e.message) : "";
+  return /[\u0590-\u05FF]/.test(m) ? m : fallback;
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+}
+function timeLabel(iso) {
+  const d = new Date(iso);
+  const diffH = Math.floor((Date.now() - d.getTime()) / 3600000);
+  if (diffH < 1) return "עכשיו";
+  if (diffH < 24) return "לפני " + diffH + " שעות";
+  return d.toLocaleDateString("he-IL", { day:"numeric", month:"numeric" });
+}
+function byId(id) { return S.profiles.find(p => p.id === id); }
+function isReal(p) { return p && !p.is_demo; }
+function participantCount() {
+  return S.profiles.filter(p => isReal(p) && !p.is_admin && !p.removed).length;
+}
+
+const ICONS = {
+  heart:'<path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/>',
+  home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.7c2.2.2 3.6 1.6 4 4.3"/>',
+  book:'<path d="M5 4h13v16H5z"/><path d="M5 4v16"/><path d="M9 8h6M9 12h6"/>',
+  message:'<path d="M4 5h16v11H9l-5 4z"/>',
+  user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>',
+  send:'<path d="M20 4 10 14"/><path d="M20 4 14 20l-4-6-6-4z"/>',
+  flag:'<path d="M6 21V4"/><path d="M6 5c4-2 7 2 12 0v8c-5 2-8-2-12 0"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  check:'<path d="M4 12.5 9.5 18 20 6.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M4 4l16 16"/><path d="M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 3.7M6 8A16.6 16.6 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  leaf:'<path d="M5 19C5 10 11 4.5 20 4c.5 9-5 15-14 15"/><path d="M5 19c2-6 6-10 11-12"/>',
+  flower:'<circle cx="12" cy="12" r="2.4"/><path d="M12 9.6c-1.8-2-1.8-5 0-6.6 1.8 1.6 1.8 4.6 0 6.6zM14.2 10.6c.6-2.7 3-4.4 5.3-4 .2 2.4-1.9 4.3-5.3 4zM14.6 13.2c2.5-1 5.2-.2 6.2 1.8-2 1.4-4.8.7-6.2-1.8zM12 14.4c1.8 2 1.8 5 0 6.6-1.8-1.6-1.8-4.6 0-6.6zM9.4 13.2c-2.5 1-5.2.2-6.2-1.8 2-1.4 4.8-.7 6.2 1.8zM9.8 10.6c-.6-2.7-3-4.4-5.3-4-.2 2.4 1.9 4.3 5.3 4z"/>',
+  apple:'<path d="M12 8c.2-2.4 1.8-4.2 4.2-4.6.2 2.6-1.5 4.6-4.2 4.6z"/><path d="M12 8c-1.2-1.4-3-2-4.7-1.5C4.6 7.3 3.4 10 4 13.2c.6 3.4 3 7.3 5 7.3 1 0 1.6-.5 3-.5s2 .5 3 .5c2 0 4.4-3.9 5-7.3.6-3.2-.6-5.9-3.3-6.7C14.9 6 13.2 6.6 12 8z"/>',
+  calendar:'<rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M12 17.6c-1.8-1.2-2.8-2.2-2.8-3.3 0-.9.7-1.5 1.5-1.5.5 0 1 .3 1.3.8.3-.5.8-.8 1.3-.8.8 0 1.5.6 1.5 1.5 0 1.1-1 2.1-2.8 3.3z"/>',
+  chevron:'<path d="M14.5 5 8 12l6.5 7"/>',
+  sparkles:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/>',
+  hand:'<path d="M7 11.5V6a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v6.5c0 4.4-2.8 8-7 8S4 16.6 3.4 12.6L2.6 8c-.2-1.2 1.4-1.9 2.2-1L7 9.5z"/>'
+};
+function icon(name, size) {
+  return '<svg width="' + (size || 20) + '" height="' + (size || 20) +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    (ICONS[name] || "") + "</svg>";
+}
+function logo(size) {
+  return '<svg width="' + size + '" height="' + Math.round(size * 0.68) +
+    '" viewBox="0 0 200 136" role="img" aria-label="לוגו לצידך שתי דמויות ולב">' +
+    '<defs><linearGradient id="lz-wave" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0%" stop-color="#6D28B8"/><stop offset="45%" stop-color="#F26D8D"/>' +
+    '<stop offset="78%" stop-color="#F59E6C"/><stop offset="100%" stop-color="#FCD9A8"/>' +
+    "</linearGradient></defs>" +
+    '<circle cx="74" cy="24" r="18" fill="#5B21B6"/><circle cx="142" cy="32" r="14" fill="#F26D8D"/>' +
+    '<path fill="#5B21B6" d="M76 44C44 44 26 68 32 92c5 20 25 30 47 26C61 104 54 85 63 68c8-16 27-21 42-12C97 48 87 44 76 44z"/>' +
+    '<path fill="#F26D8D" d="M134 52c26 0 44 20 40 44-3 18-21 28-40 24 17-14 21-33 13-48-8-14-24-19-39-13 7-5 17-7 26-7z"/>' +
+    '<path fill="url(#lz-wave)" d="M6 124c52-20 116 6 188-38C152 128 68 140 6 124z"/></svg>';
+}
+function avatar(p, size) {
+  const s = size || 44;
+  const letter = esc(((p && p.alias) || "?").slice(0, 1));
+  const color = esc((p && p.color) || "#9D4E63");
+  return '<span class="avatar" aria-hidden="true" style="width:' + s + "px;height:" + s +
+    "px;background:" + color + ";font-size:" + Math.round(s * 0.42) + 'px">' + letter + "</span>";
+}
+function demoBadge(p) {
+  return p && p.is_demo && !p.is_admin ? ' <span class="badge">דוגמה</span>' : "";
+}
+
+/* ---------- חיבור ל Supabase ---------- */
+async function readJson(res) {
+  const text = await res.text();
+  try { return text ? JSON.parse(text) : null; } catch (e) { return null; }
+}
+function apiError(body, status) {
+  const b = body || {};
+  const err = new Error(b.message || b.msg || b.error_description || b.error || ("HTTP " + status));
+  err.code = b.code || b.error_code || "";
+  err.status = status;
+  return err;
+}
+async function authRequest(path, body) {
+  const res = await fetch(SUPABASE_URL + path, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body || {})
+  });
+  const data = await readJson(res);
+  if (!res.ok) throw apiError(data, res.status);
+  return data;
+}
+function sessionFrom(data) {
+  if (!data || !data.access_token) throw new Error("הכניסה לא הושלמה. נסי שוב.");
+  return {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token || "",
+    expires_at: Date.now() + ((data.expires_in || 3600) * 1000),
+    user_id: (data.user && data.user.id) || ""
+  };
+}
+async function refreshSession() {
+  if (!session || !session.refresh_token) return false;
+  try {
+    const data = await authRequest("/auth/v1/token?grant_type=refresh_token",
+      { refresh_token: session.refresh_token });
+    saveSession(sessionFrom(data));
+    return true;
+  } catch (e) {
+    saveSession(null);
+    return false;
+  }
+}
+async function ensureAnonymousSession() {
+  if (session && session.access_token && session.expires_at > Date.now() + 60000) return;
+  if (session && await refreshSession()) return;
+  try {
+    const data = await authRequest("/auth/v1/signup", { data: {} });
+    saveSession(sessionFrom(data));
+  } catch (e) {
+    if (e.code === "anonymous_provider_disabled" || /anonymous/i.test(e.message)) {
+      throw new Error("הכניסה בכינוי עוד לא הודלקה. שני צריכה להדליק ב Supabase את Anonymous sign ins ואז לנסות שוב.");
+    }
+    throw e;
+  }
+}
+async function api(path, options, retried) {
+  const opts = options || {};
+  const headers = {
+    apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + ((session && session.access_token) || SUPABASE_KEY),
+    Accept: "application/json"
+  };
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.prefer) headers.Prefer = opts.prefer;
+  const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+    method: opts.method || "GET",
+    headers: headers,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+  });
+  if (res.status === 401 && session && !retried && await refreshSession()) {
+    return api(path, options, true);
+  }
+  const data = await readJson(res);
+  if (!res.ok) throw apiError(data, res.status);
+  return data;
+}
+const insertRow = (table, row) =>
+  api(table, { method:"POST", body:row, prefer:"return=representation" })
+    .then(rows => (rows && rows[0]) || null);
+const patchRow = (table, id, fields) =>
+  api(table + "?id=eq." + encodeURIComponent(id),
+    { method:"PATCH", body:fields, prefer:"return=representation" });
+
+async function loadPilot() {
+  try {
+    S.pilot = await api("rpc/pilot_status", { method:"POST", body:{} });
+    S.pilotError = "";
+  } catch (e) {
+    S.pilot = null;
+    S.pilotError = "החיבור עוד לא מוכן. שני צריכה להריץ את קוד ה SQL ב Supabase ולהדליק כניסה אנונימית. אחר כך רענני את הדף.";
+  }
+}
+async function loadAll() {
+  const q = [
+    "profiles?select=*&order=created_at.asc",
+    "rooms?select=*&order=sort_order.asc",
+    "posts?select=*&order=created_at.desc",
+    "comments?select=*&order=created_at.asc",
+    "post_hugs?select=*",
+    "conversations?select=*&order=created_at.asc",
+    "conversation_members?select=*",
+    "messages?select=*&order=created_at.asc",
+    "diary_entries?select=*&order=entry_date.desc,created_at.desc",
+    "buddy_requests?select=*&order=created_at.desc",
+    "reports?select=*&order=created_at.desc",
+    "app_settings?select=*&id=eq.1"
+  ];
+  const r = await Promise.all(q.map(path => api(path)));
+  S.profiles = r[0] || []; S.rooms = r[1] || []; S.posts = r[2] || [];
+  S.comments = r[3] || []; S.hugs = r[4] || []; S.convs = r[5] || [];
+  S.members = r[6] || []; S.messages = r[7] || []; S.diary = r[8] || [];
+  S.buddies = r[9] || []; S.reports = r[10] || [];
+  S.settings = (r[11] && r[11][0]) || null;
+  S.me = session
+    ? S.profiles.find(p => p.user_id === session.user_id) || null
+    : null;
+  if (!S.roomId && S.rooms[0]) S.roomId = S.rooms[0].id;
+  S.msgSig = S.messages.length + ":" +
+    (S.messages.length ? S.messages[S.messages.length - 1].id : "");
+}
+async function reload(msg) {
+  await loadAll();
+  render();
+  if (msg) toast(msg);
+}
+async function act(fn, msg, fallback) {
+  if (S.busy) return;
+  S.busy = true;
+  try {
+    const out = await fn();
+    await loadAll();
+    render();
+    if (msg) toast(msg);
+    return out;
+  } catch (e) {
+    toast(hebrewError(e, fallback || "משהו השתבש. נסי שוב."));
+  } finally {
+    S.busy = false;
+  }
+}
+
+/* ---------- מסכים ---------- */
+function rulesList() {
+  return '<ul class="rules">' +
+    "<li>" + icon("lock",18) + "<span>מה שנכתב כאן נשאר כאן. לא מצלמים מסך ולא משתפים מחוץ לקבוצה.</span></li>" +
+    "<li>" + icon("heart",18) + "<span>הכינוי יכול להיות מומצא לגמרי. שתפי רק מה שנוח לך.</span></li>" +
+    "<li>" + icon("users",18) + "<span>מכבדות כל דרך לאימהות וכל אמונה. בלי שיפוט ובלי עצות רפואיות במקום רופאה.</span></li>" +
+    "<li>" + icon("flag",18) + "<span>משהו פוגע? יש כפתור דיווח על כל פוסט ושני יכולה להסתיר אותו.</span></li>" +
+    "</ul>";
+}
+function welcomeHtml() {
+  const p = S.pilot;
+  const count = p ? p.participant_count : 0;
+  const capacity = p ? p.capacity : 15;
+  const full = p && count >= capacity;
+  const closed = !p || !p.joining_open || full;
+  let joinArea = "";
+  if (S.pilotError) {
+    joinArea = '<div class="card"><h2>עוד רגע וזה מוכן</h2><p class="error" role="alert">' +
+      esc(S.pilotError) + '</p><button class="btn btn-accent" data-action="retry" style="margin-top:1rem">נסי שוב</button></div>';
+  } else if (closed) {
+    joinArea = '<div class="card" role="status"><p style="font-weight:700;text-align:center;line-height:1.6">' +
+      (full
+        ? "הפיילוט מלא כרגע בחמש עשרה משתתפות."
+        : "ההצטרפות לפיילוט סגורה כרגע. אם שני הזמינה אותך דברי איתה והיא תפתח לך מקום.") +
+      "</p></div>";
+  } else {
+    joinArea =
+      '<form class="card" data-form="join">' +
+      '<label class="lbl" for="join-alias">הכינוי שלך בפיילוט</label>' +
+      '<input id="join-alias" class="input" maxlength="40" autocomplete="off" ' +
+      'placeholder="למשל תקווה27 או נועה מהצפון" style="font-size:1.1rem" />' +
+      '<p class="small muted" style="margin:.5rem 0 0;line-height:1.55">הכניסה נשמרת במכשיר הזה. היכנסי מאותו טלפון ומאותו דפדפן כדי להישאר מחוברת.</p>' +
+      '<label class="check"><input type="checkbox" id="join-agree" />' +
+      "<span>אני מאשרת את כללי הפרטיות והכבוד ושומרת על מה שנכתב כאן בתוך הקבוצה.</span></label>" +
+      (S.joinError ? '<p class="error" role="alert">' + esc(S.joinError) + "</p>" : "") +
+      '<button type="submit" class="btn purple-btn" style="margin-top:1.25rem" ' +
+      (S.busy ? "disabled" : "") + ">" + (S.busy ? "מצרפת אותך" : "בואי נתחיל") + "</button></form>";
+  }
+  return '<main class="wrap-narrow">' +
+    '<div class="hero sunset">' + logo(150) +
+    "<h1>לצידך</h1>" +
+    '<p class="tagline">בכל שלב במסע,<br />יש מי שמבינה אותך.</p>' +
+    '<p class="muted" style="line-height:1.65;max-width:28rem;margin:.75rem auto 0">' +
+    "פיילוט סגור של עשר עד חמש עשרה נשים ששני הזמינה בעצמה. אין הרשמה ציבורית ואין צורך באימייל או בסיסמה. נכנסים בכינוי בלבד.</p></div>" +
+    '<section class="card" aria-label="כללי פרטיות וכבוד"><h2>' + icon("shield",20) +
+    " פרטיות וכבוד בפיילוט</h2>" + rulesList() +
+    '<p class="small muted" style="font-weight:700;margin-top:.9rem">' +
+    (p
+      ? (full ? "הפיילוט מלא כרגע בחמש עשרה משתתפות."
+        : p.joining_open
+          ? "כבר הצטרפו " + count + " מתוך " + capacity + " משתתפות."
+          : "ההצטרפות סגורה כרגע על ידי שני.")
+      : "") +
+    "</p></section>" + joinArea +
+    '<section class="card" aria-label="איך מצטרפים" style="background:var(--surface2)">' +
+    "<h2>איך מצטרפים</h2>" +
+    '<p style="line-height:1.7;margin:0">שני שולחת את הקישור אישית בוואטסאפ לנשים שבחרה. ' +
+    "בבקשה לא להעביר את הקישור הלאה. כל אחת נכנסת בכינוי בלבד ומה שנכתב כאן נשאר כאן.</p></section>" +
+    "</main>";
+}
+function removedHtml() {
+  return '<main class="wrap-narrow"><div class="hero sunset">' + logo(130) +
+    "<h1>לצידך</h1></div>" +
+    '<div class="card" style="text-align:center"><h2>הגישה שלך לפיילוט הוסרה</h2>' +
+    '<p class="muted" style="line-height:1.65">אם זו טעות דברי עם שני והיא תוכל להחזיר לך גישה.</p>' +
+    '<button class="btn btn-accent" data-action="signout" style="margin-top:1rem">יציאה מהמכשיר הזה</button></div></main>';
+}
+function postCard(post, showRoom) {
+  const author = byId(post.author_id);
+  const room = S.rooms.find(r => r.id === post.room_id);
+  const hugs = S.hugs.filter(h => h.post_id === post.id);
+  const hugged = S.me && hugs.some(h => h.profile_id === S.me.id);
+  const comments = S.comments.filter(c => c.post_id === post.id);
+  let html = '<article class="card" style="margin-top:.85rem"><div class="row">' +
+    avatar(author, 40) +
+    '<div class="grow"><div style="font-weight:800">' + esc(author ? author.alias : "משתתפת") +
+    demoBadge(author) + "</div>" +
+    '<div class="small muted">' + esc(author ? author.stage : "") +
+    (showRoom && room ? " · " + esc(room.name) : "") + " · " + timeLabel(post.created_at) + "</div></div>" +
+    (S.me && post.author_id !== S.me.id
+      ? '<button class="icon-btn" data-action="report-open" data-id="' + post.id +
+        '" aria-label="דיווח על הפוסט">' + icon("flag",18) + "</button>"
+      : "") +
+    "</div>" +
+    '<p style="line-height:1.65;margin:.85rem 0 0;overflow-wrap:anywhere">' + esc(post.body) + "</p>";
+  if (S.reportFor === post.id) {
+    html += '<div style="background:var(--surface2);border-radius:1rem;padding:.85rem;margin-top:.85rem">' +
+      '<p style="font-weight:700;margin:0 0 .6rem">לדווח לשני על הפוסט הזה?</p>' +
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' +
+      '<button class="btn-soft" data-action="report-send" data-id="' + post.id +
+      '" style="background:var(--accent);color:var(--on-accent)">כן דווחי</button>' +
+      '<button class="btn-soft" data-action="report-cancel">ביטול</button></div></div>';
+  }
+  html += '<div class="post-actions">' +
+    '<button class="action-chip' + (hugged ? " on" : "") + '" data-action="hug-post" data-id="' +
+    post.id + '" aria-label="' + (hugged ? "הסירי חיבוק" : "שלחי חיבוק") + '">' +
+    icon("heart",17) + hugs.length + " חיבוקים</button>" +
+    '<button class="action-chip" data-action="toggle-comments" data-id="' + post.id +
+    '" aria-label="הצגת תגובות">' + icon("message",17) + comments.length + " תגובות</button></div>";
+  if (S.openComments === post.id) {
+    html += '<div class="comments">';
+    comments.forEach(c => {
+      const ca = byId(c.author_id);
+      html += '<div class="comment">' + avatar(ca, 30) +
+        '<div class="bubble"><div class="small" style="font-weight:800">' +
+        esc(ca ? ca.alias : "משתתפת") + demoBadge(ca) + "</div>" +
+        '<div class="small" style="line-height:1.55;overflow-wrap:anywhere">' + esc(c.body) + "</div></div></div>";
+    });
+    html += '<form class="send-row" data-form="comment" data-id="' + post.id + '">' +
+      '<label class="small" for="comment-input" style="position:absolute;left:-9999px">תגובה חמה</label>' +
+      '<input id="comment-input" class="input" maxlength="600" data-draft="commentDraft" value="' +
+      esc(S.commentDraft) + '" placeholder="מילה חמה יכולה לשנות ערב שלם" />' +
+      '<button type="submit" class="send-btn" aria-label="שליחת תגובה">' + icon("send",19) + "</button></form></div>";
+  }
+  return html + "</article>";
+}
+function homeHtml() {
+  const me = S.me;
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "בוקר טוב" : hour < 18 ? "צהריים טובים" : "ערב טוב";
+  const available = S.profiles.filter(p =>
+    isReal(p) && !p.removed && p.available_now && p.id !== me.id);
+  const latest = S.posts.filter(p => !p.hidden).slice(0, 2);
+  const faithRoom = S.rooms.find(r => r.name === "אמונה ותפילה");
+  const bodyRoom = S.rooms.find(r => r.name === "תזונה וגוף");
+  const shortcuts = [
+    ["החדרים שלי","users",'data-action="tab" data-tab="community"'],
+    ["המסע שלי","book",'data-action="tab" data-tab="journey"'],
+    ["יומן טיפולים","calendar",'data-action="tab" data-tab="journey"'],
+    ["אמונה וחיזוק","flower", faithRoom ? 'data-action="open-room" data-id="' + faithRoom.id + '"' : 'data-action="tab" data-tab="community"'],
+    ["תזונה ואורח חיים","apple", bodyRoom ? 'data-action="open-room" data-id="' + bodyRoom.id + '"' : 'data-action="tab" data-tab="journey"'],
+    ["חיבוק רך","heart",'data-action="request-hug"']
+  ];
+  let html = '<header class="hero sunset">' + logo(104) +
+    '<h1 style="font-size:2.5rem">לצידך</h1>' +
+    '<p style="font-weight:700;margin:.2rem 0">בכל שלב במסע, יש מי שמבינה אותך.</p>' +
+    '<p class="muted" style="font-weight:600;margin:.4rem 0">' + greeting + " " + esc(me.alias) + "</p>" +
+    '<span class="pill">' + icon("lock",13) + " פיילוט סגור · " + participantCount() +
+    " מתוך " + ((S.settings && S.settings.capacity) || 15) + " משתתפות</span></header>";
+  html += '<section class="grid3" aria-label="קיצורי דרך">' +
+    shortcuts.map(s =>
+      '<button class="shortcut" ' + s[2] + ' aria-label="' + s[0] + '">' +
+      icon(s[1],26) + "<span>" + s[0] + "</span></button>").join("") + "</section>";
+  html += '<section class="now" aria-label="מי לצידי עכשיו"><div class="row">' +
+    icon("hand",22) + "<h2>מי לצידי עכשיו</h2></div>" +
+    '<p class="sub">נשים זמינות לשיחה ברגע זה. בלי הסברים ובלי שיפוט.</p>';
+  if (available.length === 0) {
+    html += '<p class="small" style="opacity:.92;line-height:1.6">אין כרגע משתתפות זמינות. סמני זמינות בפרופיל או כתבי בחדרים ובצ׳אט המתנה לבטא.</p>';
+  }
+  available.slice(0, 4).forEach(p => {
+    html += '<div class="now-item">' + avatar(p, 44) +
+      '<div class="grow"><div style="font-weight:800">' + esc(p.alias) +
+      (p.is_admin ? ' <span class="badge">מנהלת</span>' : "") + "</div>" +
+      '<div class="small" style="opacity:.92">' + esc(p.stage) +
+      (p.city ? " · " + esc(p.city) : "") + "</div></div>" +
+      '<button class="icon-btn" data-action="soft-hug" data-id="' + p.id +
+      '" aria-label="שלחי חיבוק רך ל' + esc(p.alias) + '">' + icon("heart",20) + "</button>" +
+      '<button class="btn-white" data-action="start-chat" data-id="' + p.id +
+      '" aria-label="דברי עם ' + esc(p.alias) + '">לדבר</button></div>';
+  });
+  html += '<button class="btn" data-action="request-hug" style="background:rgba(255,255,255,.2);color:#fff;margin-top:1rem">' +
+    "אני צריכה חיבוק רך עכשיו</button></section>";
+  html += '<div class="section-head"><h2>מהלב של הקהילה</h2>' +
+    '<button class="link-btn" data-action="tab" data-tab="community">לכל החדרים ' +
+    icon("chevron",17) + "</button></div>";
+  html += latest.length
+    ? latest.map(p => postCard(p, true)).join("")
+    : '<div class="empty">עוד אין פוסטים. המילים הראשונות שלך יכולות לחמם את המקום.</div>';
+  html += '<button class="card" data-action="tab" data-tab="journey" style="display:flex;align-items:center;gap:1rem;width:100%;text-align:right">' +
+    '<span class="icon-btn" style="width:3rem;height:3rem;border-radius:1rem">' + icon("calendar",24) + "</span>" +
+    '<span class="grow"><span style="display:block;font-weight:800">המסע שלי</span>' +
+    '<span class="small muted">יומן טיפולים חברה למסע חיזוק ותזונה</span></span>' +
+    icon("chevron",20) + "</button>";
+  return html;
+}
+function communityHtml() {
+  const room = S.rooms.find(r => r.id === S.roomId) || S.rooms[0];
+  const posts = room ? S.posts.filter(p => p.room_id === room.id && !p.hidden) : [];
+  let html = '<h1 class="page">חדרי הקהילה</h1>' +
+    '<p class="muted" style="line-height:1.65;margin:0">הזרעות IUI ו IVF יחידניות בדרך לאימהות הקהילה הגאה ועוד. שתפי בקצב שלך ובכינוי שבחרת. פוסטים עם סימון דוגמה הם להמחשה בלבד.</p>' +
+    '<div class="chips" role="tablist" aria-label="בחירת חדר">' +
+    S.rooms.map(r =>
+      '<button class="chip' + (room && r.id === room.id ? " on" : "") +
+      '" role="tab" aria-selected="' + (room && r.id === room.id) +
+      '" data-action="open-room" data-id="' + r.id + '" aria-label="חדר ' + esc(r.name) + '">' +
+      esc(r.name) + "</button>").join("") + "</div>";
+  if (room) {
+    html += '<p style="background:var(--surface2);color:var(--accent);border-radius:1rem;padding:.8rem 1rem;font-weight:600;margin:0">' +
+      esc(room.description) + "</p>";
+  }
+  html += '<form class="card" data-form="post"><label class="lbl" for="new-post">מה על הלב שלך היום</label>' +
+    '<textarea id="new-post" class="input" rows="3" maxlength="1000" data-draft="postDraft" ' +
+    'placeholder="כאן מותר לומר הכול. שמחה פחד קנאה תקווה.">' + esc(S.postDraft) + "</textarea>" +
+    '<button type="submit" class="btn btn-accent" style="margin-top:.85rem">פרסמי בחדר</button></form>';
+  html += posts.length
+    ? posts.map(p => postCard(p, false)).join("")
+    : '<div class="empty">החדר שקט כרגע. המילים שלך יכולות להיות הראשונות שמחממות אותו.</div>';
+  return html;
+}
+
+function convMembers(convId) {
+  return S.members.filter(m => m.conversation_id === convId).map(m => m.profile_id);
+}
+function convLabel(conv) {
+  if (conv.kind === "group") return conv.title || "צ׳אט המתנה לבטא";
+  const otherId = convMembers(conv.id).find(id => id !== S.me.id);
+  const other = byId(otherId);
+  return other ? other.alias : conv.title || "שיחה פרטית";
+}
+function messagesHtml() {
+  const active = S.convs.find(c => c.id === S.convId) || S.convs[0];
+  let html = '<h1 class="page">הודעות</h1>' +
+    '<p class="muted" style="line-height:1.65;margin:0">שיחות פרטיות עם משתתפות הפיילוט וצ׳אט המתנה לבטא של כולן יחד.</p>' +
+    '<div class="chips" aria-label="בחירת שיחה">' +
+    S.convs.map(c =>
+      '<button class="chip' + (active && c.id === active.id ? " on" : "") +
+      '" data-action="open-conv" data-id="' + c.id + '" aria-label="שיחה עם ' +
+      esc(convLabel(c)) + '">' + icon(c.kind === "group" ? "users" : "message",15) +
+      " " + esc(convLabel(c)) + "</button>").join("") + "</div>";
+  if (!active) {
+    return html + '<div class="empty">אין שיחות עדיין. בחרי אישה זמינה במסך הבית והתחילי לדבר.</div>';
+  }
+  const msgs = S.messages.filter(m => m.conversation_id === active.id);
+  html += '<section class="card" aria-label="חלון השיחה" style="margin-top:0"><div class="chat-box" id="chat-box">';
+  if (msgs.length === 0) {
+    html += '<p class="muted" style="text-align:center;padding:1.5rem 0">עוד לא דיברתן. מילה ראשונה קטנה יכולה לפתוח לב.</p>';
+  }
+  msgs.forEach(m => {
+    const mine = m.sender_id === S.me.id;
+    const sender = byId(m.sender_id);
+    html += '<div class="msg' + (mine ? " mine" : "") + '">' +
+      (mine ? "" : avatar(sender, 30)) +
+      '<div class="bubble">' +
+      (!mine && active.kind === "group"
+        ? '<div class="who">' + esc(sender ? sender.alias : "משתתפת") + "</div>" : "") +
+      "<div>" + esc(m.body) + '</div><div class="when">' + timeLabel(m.created_at) + "</div></div></div>";
+  });
+  html += '</div><form class="send-row" data-form="message" data-id="' + active.id +
+    '" style="border-top:1px solid var(--border);padding-top:.85rem">' +
+    '<label for="chat-input" style="position:absolute;left:-9999px">כתיבת הודעה</label>' +
+    '<input id="chat-input" class="input" maxlength="1000" data-draft="msgDraft" value="' +
+    esc(S.msgDraft) + '" placeholder="כתבי מהלב" autocomplete="off" />' +
+    '<button type="submit" class="send-btn" aria-label="שליחת הודעה">' + icon("send",20) + "</button></form></section>";
+  return html;
+}
+function optionsHtml(values, current) {
+  return values.map(v =>
+    '<option' + (v === current ? " selected" : "") + ">" + esc(v) + "</option>").join("");
+}
+function journeyHtml() {
+  const me = S.me;
+  const matches = S.profiles
+    .filter(p => isReal(p) && !p.removed && p.id !== me.id)
+    .sort((a, b) =>
+      Number(b.stage === me.stage) - Number(a.stage === me.stage) ||
+      Number(b.available_now) - Number(a.available_now))
+    .slice(0, 3);
+  const requested = new Set(S.buddies.filter(r => r.from_id === me.id).map(r => r.to_id));
+  const today = new Date().toISOString().slice(0, 10);
+  const faithRoom = S.rooms.find(r => r.name === "אמונה ותפילה");
+  const bodyRoom = S.rooms.find(r => r.name === "תזונה וגוף");
+  let html = '<h1 class="page">המסע שלי</h1>' +
+    '<p class="muted" style="margin:0">היומן שלך פרטי. רק את רואה אותו.</p>' +
+    '<section class="card" aria-label="חברה למסע"><h2>' + icon("hand",20) + " חברה למסע בשבילך</h2>" +
+    '<p class="small muted" style="margin:0">התאמה לפי שלב הטיפול והזמינות לשיחה.</p>' +
+    '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem">';
+  if (matches.length === 0) {
+    html += '<p class="small muted" style="margin:0;line-height:1.6">עוד לא הצטרפו משתתפות נוספות. כשהן ייכנסו בכינוי הן יופיעו כאן.</p>';
+  }
+  matches.forEach(p => {
+    html += '<div class="row" style="background:var(--bg);border-radius:1rem;padding:.75rem">' +
+      avatar(p, 44) +
+      '<div class="grow"><div style="font-weight:800">' + esc(p.alias) +
+      (p.stage === me.stage ? ' <span class="small" style="color:var(--accent);font-weight:700">באותו שלב כמוך</span>' : "") +
+      '</div><div class="small muted">' + esc(p.stage) + " · " + esc(p.community) +
+      (p.city ? " · " + esc(p.city) : "") + "</div></div>" +
+      (requested.has(p.id)
+        ? '<span class="badge" style="padding:.5rem .8rem">' + icon("check",14) + " נשלחה</span>"
+        : '<button class="btn-soft" data-action="buddy" data-id="' + p.id +
+          '" aria-label="בקשי את ' + esc(p.alias) + ' כחברה למסע" style="background:var(--accent);color:var(--on-accent)">בקשי חברה</button>') +
+      '<button class="icon-btn" data-action="start-chat" data-id="' + p.id +
+      '" aria-label="דברי עם ' + esc(p.alias) + '">' + icon("message",19) + "</button></div>";
+  });
+  html += "</div></section>";
+  html += '<section class="card" aria-label="יומן טיפולים"><h2>' + icon("calendar",20) + " יומן הטיפולים</h2>" +
+    '<form data-form="diary"><div class="grid2">' +
+    '<div class="field"><label class="lbl" for="diary-date">תאריך</label>' +
+    '<input id="diary-date" type="date" class="input" value="' + today + '" /></div>' +
+    '<div class="field"><label class="lbl" for="diary-kind">סוג</label>' +
+    '<select id="diary-kind" class="input">' +
+    optionsHtml(["בדיקה","תרופה","שאיבה","החזרה","תוצאה","רגש","אחר"], "בדיקה") + "</select></div></div>" +
+    '<div class="field"><label class="lbl" for="diary-title">כותרת</label>' +
+    '<input id="diary-title" class="input" maxlength="120" placeholder="למשל מעקב זקיקים בבוקר" /></div>' +
+    '<div class="field"><label class="lbl" for="diary-note">הערה לעצמך</label>' +
+    '<textarea id="diary-note" class="input" rows="2" maxlength="600" placeholder="מה אמרו לך ומה את צריכה לזכור"></textarea></div>' +
+    '<div class="field"><label class="lbl" for="diary-mood">איך הלב היום</label>' +
+    '<select id="diary-mood" class="input">' +
+    optionsHtml(["תקווה זהירה","רגועה","חרדה","עצובה","חזקה","עייפה","שמחה"], "תקווה זהירה") + "</select></div>" +
+    '<button type="submit" class="btn btn-accent" style="margin-top:1rem">' +
+    icon("plus",17) + " הוסיפי ליומן</button></form>" +
+    '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1.25rem">';
+  if (S.diary.length === 0) {
+    html += '<p class="small muted" style="text-align:center;margin:0">היומן ריק. הרשומה הראשונה שלך מחכה כאן.</p>';
+  }
+  S.diary.forEach(entry => {
+    html += '<article class="row" style="background:var(--bg);border-radius:1rem;padding:1rem;align-items:flex-start">' +
+      '<div class="grow"><div style="font-weight:800">' + esc(entry.title) + "</div>" +
+      '<div class="small" style="color:var(--accent);font-weight:700">' +
+      esc(String(entry.entry_date).split("-").reverse().join("/")) + " · " +
+      esc(entry.kind) + " · " + esc(entry.mood) + "</div>" +
+      (entry.note ? '<p class="small muted" style="line-height:1.6;margin:.35rem 0 0;overflow-wrap:anywhere">' + esc(entry.note) + "</p>" : "") +
+      '</div><button class="icon-btn" data-action="diary-delete" data-id="' + entry.id +
+      '" aria-label="מחקי את ' + esc(entry.title) + '" style="background:none;color:var(--dim)">' +
+      icon("trash",18) + "</button></article>";
+  });
+  html += "</div></section>";
+  html += '<div class="grid2" style="margin-top:1.25rem">' +
+    '<section class="card" style="margin-top:0" aria-label="אמונה ותפילה">' +
+    '<span style="color:var(--accent)">' + icon("moon",24) + "</span><h2 style=\"margin-top:.5rem\">אמונה ותפילה</h2>" +
+    '<p class="small muted" style="line-height:1.65;margin:0">למי שמבקשת חיזוק רוחני יש חדר ייעודי בקהילה. מותר להתפלל מותר לכעוס ומותר גם לשתוק יחד.</p>' +
+    (faithRoom ? '<button class="btn-soft" data-action="open-room" data-id="' + faithRoom.id + '" style="margin-top:.85rem">לחדר האמונה</button>' : "") +
+    "</section>" +
+    '<section class="card" style="margin-top:0" aria-label="תזונה וגוף">' +
+    '<span style="color:var(--sage)">' + icon("leaf",24) + "</span><h2 style=\"margin-top:.5rem\">תזונה וגוף</h2>" +
+    '<p class="small muted" style="line-height:1.65;margin:0">רעיונות לארוחות חמות הליכה עדינה ושינה טובה בתוך הטיפולים. התוכן כאן תומך בלבד ואינו תחליף לייעוץ רפואי.</p>' +
+    (bodyRoom ? '<button class="btn-soft" data-action="open-room" data-id="' + bodyRoom.id + '" style="margin-top:.85rem">לחדר התזונה</button>' : "") +
+    "</section></div>";
+  return html;
+}
+function profileHtml() {
+  const me = S.me;
+  let html = '<header class="row" style="padding-top:.5rem">' + avatar(me, 64) +
+    '<div><h1 class="page" style="margin:0">' + esc(me.alias) + "</h1>" +
+    '<p class="muted" style="margin:.15rem 0">' + esc(me.stage) + " · " + esc(me.path) +
+    (me.city ? " · " + esc(me.city) : "") + "</p>" +
+    '<span class="badge">' + icon("lock",11) + " " +
+    (me.is_admin ? "מנהלת הפיילוט" : "משתתפת בפיילוט הסגור") + "</span></div></header>";
+  html += '<section class="card row" aria-label="זמינות לשיחה">' +
+    '<span style="color:' + (me.available_now ? "var(--sunset)" : "var(--dim)") + '">' +
+    icon(me.available_now ? "sun" : "moon", 24) + "</span>" +
+    '<div class="grow"><div style="font-weight:800">' +
+    (me.available_now ? "את זמינה עכשיו לשיחה" : "את לא זמינה עכשיו") + "</div>" +
+    '<div class="small muted">משתתפות אחרות יראו אותך במי לצידי עכשיו רק כשתבחרי להיות זמינה.</div></div>' +
+    '<button class="' + (me.available_now ? "btn-soft" : "btn-soft purple-btn") +
+    '" data-action="availability" aria-pressed="' + !!me.available_now + '" aria-label="' +
+    (me.available_now ? "סמני שאינך זמינה" : "סמני שאת זמינה") + '">' +
+    (me.available_now ? "כבי זמינות" : "הפעילי זמינות") + "</button></section>";
+  html += '<form class="card" data-form="profile" aria-label="עריכת פרופיל"><h2>הפרטים שלך בקהילה</h2>' +
+    '<div class="field"><label class="lbl" for="profile-alias">כינוי</label>' +
+    '<input id="profile-alias" class="input" maxlength="40" value="' + esc(me.alias) + '" /></div>' +
+    '<div class="grid2">' +
+    '<div class="field"><label class="lbl" for="profile-stage">שלב טיפול</label>' +
+    '<select id="profile-stage" class="input">' + optionsHtml(STAGES, me.stage) + "</select></div>" +
+    '<div class="field"><label class="lbl" for="profile-path">מסלול</label>' +
+    '<select id="profile-path" class="input">' + optionsHtml(PATHS, me.path) + "</select></div>" +
+    '<div class="field"><label class="lbl" for="profile-community">שיוך קהילתי</label>' +
+    '<select id="profile-community" class="input">' + optionsHtml(COMMUNITIES, me.community) + "</select></div>" +
+    '<div class="field"><label class="lbl" for="profile-city">עיר</label>' +
+    '<input id="profile-city" class="input" maxlength="40" value="' + esc(me.city) + '" /></div></div>' +
+    '<div class="field"><label class="lbl" for="profile-bio">כמה מילים עלייך</label>' +
+    '<textarea id="profile-bio" class="input" rows="2" maxlength="240">' + esc(me.bio) + "</textarea></div>" +
+    '<button type="submit" class="btn purple-btn" style="margin-top:1rem">שמרי פרופיל</button></form>';
+  html += '<section class="card" aria-label="כללי הפיילוט"><h2>' + icon("shield",19) +
+    " כללי פרטיות וכבוד</h2>" + rulesList();
+  if (S.confirmSignout) {
+    html += '<div style="background:var(--surface2);border-radius:1rem;padding:1rem;margin-top:1rem">' +
+      '<p style="font-weight:700;line-height:1.6;margin:0 0 .75rem">לצאת מהמכשיר הזה? הכניסה שלך נשמרת רק כאן. אחרי יציאה לא תוכלי לחזור לאותו כינוי מהמכשיר הזה.</p>' +
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' +
+      '<button class="btn-soft" data-action="signout" style="background:var(--accent);color:var(--on-accent)">כן לצאת</button>' +
+      '<button class="btn-soft" data-action="signout-cancel">ביטול</button></div></div>';
+  } else {
+    html += '<button class="btn btn-soft" data-action="signout-open" style="margin-top:1rem;width:100%;padding:.85rem">יציאה מהמכשיר הזה</button>';
+  }
+  html += "</section>";
+  if (me.is_admin) html += adminHtml();
+  return html;
+}
+function adminHtml() {
+  const settings = S.settings || { joining_open:true, capacity:15 };
+  const participants = S.profiles.filter(p => isReal(p) && !p.is_admin);
+  const openReports = S.reports.filter(r => r.status === "open");
+  let html = '<section class="card" aria-label="ניהול הפיילוט"><h2>' + icon("lock",19) +
+    " הפיילוט הסגור שלך</h2>" +
+    '<p class="muted" style="line-height:1.65;margin:0">הצטרפו ' + participantCount() +
+    " מתוך " + settings.capacity + " משתתפות. ההצטרפות " +
+    (settings.joining_open ? "פתוחה למי שיש לה את הקישור" : "סגורה כרגע") + ".</p>" +
+    '<button class="btn ' + (settings.joining_open ? "btn-soft" : "purple-btn") +
+    '" data-action="joining-toggle" aria-pressed="' + !!settings.joining_open +
+    '" style="margin-top:1rem;padding:.9rem">' +
+    (settings.joining_open ? "סגרי הצטרפות לפיילוט" : "פתחי הצטרפות לפיילוט") + "</button>" +
+    '<div style="background:var(--bg);border-radius:1rem;padding:1rem;margin-top:1rem">' +
+    '<h3 style="margin:0 0 .5rem">איך משתפים את הקישור</h3>' +
+    '<ol style="margin:0;padding-inline-start:1.3rem;line-height:1.75">' +
+    "<li>העתיקי את כתובת האפליקציה מהדפדפן.</li>" +
+    "<li>שלחי אותה אישית בוואטסאפ לעשר עד חמש עשרה נשים שבחרת.</li>" +
+    "<li>אל תפרסמי את הקישור בפומבי. כל אחת נכנסת בכינוי בלבד בלי הרשמה.</li>" +
+    "<li>אחרי שכולן נכנסו סגרי כאן את ההצטרפות.</li></ol></div>" +
+    '<h3 style="margin:1.25rem 0 .6rem">משתתפות שהצטרפו</h3>';
+  if (participants.length === 0) {
+    html += '<p class="small muted">עוד לא הצטרפה אף משתתפת. שלחי את הקישור והן ייכנסו בכינוי.</p>';
+  }
+  participants.forEach(p => {
+    html += '<div class="row" style="background:var(--bg);border-radius:1rem;padding:.75rem;margin-top:.5rem">' +
+      avatar(p, 38) +
+      '<div class="grow"><div style="font-weight:800">' + esc(p.alias) +
+      (p.removed ? ' <span class="badge">הגישה הוסרה</span>' : "") + "</div>" +
+      '<div class="small muted">' + esc(p.stage) + (p.available_now ? " · זמינה עכשיו" : "") + "</div></div>";
+    if (p.removed) {
+      html += '<button class="btn-soft" data-action="restore" data-id="' + p.id +
+        '" aria-label="החזירי גישה ל' + esc(p.alias) + '">החזרת גישה</button>';
+    } else if (S.confirmRemove === p.id) {
+      html += '<button class="btn-soft" data-action="remove" data-id="' + p.id +
+        '" style="background:var(--accent);color:var(--on-accent)">כן הסירי גישה</button>' +
+        '<button class="btn-soft" data-action="remove-cancel">ביטול</button>';
+    } else {
+      html += '<button class="btn-soft" data-action="remove-open" data-id="' + p.id +
+        '" aria-label="הסירי גישה של ' + esc(p.alias) + '">הסרת גישה</button>';
+    }
+    html += "</div>";
+  });
+  html += "</section>";
+  html += '<section class="card" aria-label="ממשק ניהול">' +
+    '<button data-action="admin-toggle" aria-expanded="' + S.showAdmin +
+    '" style="display:flex;align-items:center;gap:.75rem;width:100%;text-align:right">' +
+    '<span style="color:var(--accent)">' + icon("shield",22) + "</span>" +
+    '<span class="grow"><span style="display:block;font-weight:800">דיווחים והסתרת פוסטים</span>' +
+    '<span class="small muted">' + participantCount() + " משתתפות · " + S.posts.length +
+    " פוסטים · " + openReports.length + ' דיווחים פתוחים</span></span>' +
+    icon("chevron",20) + "</button>";
+  if (S.showAdmin) {
+    html += '<h3 style="margin:1.25rem 0 .6rem">דיווחים שמחכים לטיפול</h3>';
+    if (openReports.length === 0) {
+      html += '<p class="small muted">אין דיווחים פתוחים. הקהילה שקטה ובטוחה.</p>';
+    }
+    openReports.forEach(report => {
+      const post = S.posts.find(p => p.id === report.post_id);
+      const reporter = byId(report.reporter_id);
+      html += '<div style="background:var(--bg);border-radius:1rem;padding:1rem;margin-top:.6rem">' +
+        '<p class="small" style="font-weight:700;margin:0">דווח על ידי ' +
+        esc(reporter ? reporter.alias : "משתתפת") + " · " + esc(report.reason) + "</p>" +
+        '<p class="small muted" style="line-height:1.6">' + esc(post ? post.body : "") + "</p>" +
+        '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' +
+        '<button class="btn-soft" data-action="report-hide" data-id="' + report.id +
+        '" style="background:var(--accent);color:var(--on-accent)">' + icon("eyeOff",15) + " הסתירי פוסט וסגרי</button>" +
+        '<button class="btn-soft" data-action="report-close" data-id="' + report.id +
+        '">הפוסט תקין סגרי דיווח</button></div></div>';
+    });
+    html += '<h3 style="margin:1.25rem 0 .6rem">כל הפוסטים</h3>';
+    S.posts.slice(0, 12).forEach(post => {
+      const author = byId(post.author_id);
+      html += '<div class="row" style="background:var(--bg);border-radius:1rem;padding:.75rem;margin-top:.5rem">' +
+        '<div class="grow"><div class="small truncate" style="font-weight:700">' +
+        esc(author ? author.alias : "משתתפת") + " · " + esc(post.body) + "</div>" +
+        '<div class="small muted">' + (post.hidden ? "מוסתר מהקהילה" : "גלוי בקהילה") + "</div></div>" +
+        '<button class="icon-btn" data-action="post-toggle" data-id="' + post.id +
+        '" aria-label="' + (post.hidden ? "החזירי פוסט לקהילה" : "הסתירי פוסט מהקהילה") + '">' +
+        icon(post.hidden ? "eye" : "eyeOff", 18) + "</button></div>";
+    });
+  }
+  return html + "</section>";
+}
+function navHtml() {
+  const tabs = [
+    ["home","בית","home"], ["community","קהילה","users"],
+    ["journey","המסע שלי","book"], ["messages","הודעות","message"],
+    ["profile","פרופיל","user"]
+  ];
+  return '<nav class="nav" aria-label="ניווט ראשי"><div class="nav-inner">' +
+    tabs.map(t =>
+      '<button data-action="tab" data-tab="' + t[0] + '" aria-label="' + t[1] + '"' +
+      (S.tab === t[0] ? ' class="on" aria-current="page"' : "") + ">" +
+      icon(t[2], 23) + t[1] + "</button>").join("") +
+    "</div></nav>";
+}
+function render() {
+  const app = document.getElementById("app");
+  if (S.screen === "welcome") { app.innerHTML = welcomeHtml(); return; }
+  if (S.screen === "removed") { app.innerHTML = removedHtml(); return; }
+  if (S.screen === "error") {
+    app.innerHTML = '<main class="wrap-narrow"><div class="hero sunset">' + logo(130) +
+      "<h1>לצידך</h1></div>" +
+      '<div class="card" style="text-align:center"><h2>משהו השתבש בטעינה</h2>' +
+      '<p class="muted" style="line-height:1.65">בדקי חיבור לאינטרנט ונסי שוב.</p>' +
+      '<button class="btn btn-accent" data-action="retry" style="margin-top:1rem">נסי שוב</button></div></main>';
+    return;
+  }
+  if (!S.me) { app.innerHTML = welcomeHtml(); return; }
+  let body = "";
+  if (S.tab === "home") body = homeHtml();
+  else if (S.tab === "community") body = communityHtml();
+  else if (S.tab === "messages") body = messagesHtml();
+  else if (S.tab === "journey") body = journeyHtml();
+  else body = profileHtml();
+  app.innerHTML = '<main class="wrap">' + body + "</main>" + navHtml();
+  const box = document.getElementById("chat-box");
+  if (box) box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- פעולות ---------- */
+async function ensurePrivateConv(otherId) {
+  const existing = S.convs.find(c =>
+    c.kind === "private" &&
+    convMembers(c.id).includes(S.me.id) &&
+    convMembers(c.id).includes(otherId));
+  if (existing) return existing.id;
+  const other = byId(otherId);
+  const conv = await insertRow("conversations", {
+    kind:"private", title: other ? other.alias : "", created_by: S.me.id
+  });
+  await api("conversation_members", { method:"POST", body:[
+    { conversation_id: conv.id, profile_id: S.me.id },
+    { conversation_id: conv.id, profile_id: otherId }
+  ]});
+  return conv.id;
+}
+async function joinPilot(alias) {
+  await ensureAnonymousSession();
+  await api("rpc/join_pilot", { method:"POST", body:{ p_alias: alias } });
+  await loadAll();
+  if (!S.me) throw new Error("ההצטרפות לא הושלמה. נסי שוב.");
+  S.screen = S.me.removed ? "removed" : "app";
+  S.tab = "home";
+  render();
+  toast(S.me.is_admin
+    ? "ברוכה הבאה שני. את מנהלת הפיילוט. עכשיו אפשר לשלוח את הקישור בוואטסאפ."
+    : "ברוכה הבאה ללצידך. את בפנים.");
+}
+async function signOut() {
+  saveSession(null);
+  S.me = null; S.profiles = []; S.posts = []; S.convs = []; S.messages = [];
+  S.confirmSignout = false; S.joinError = "";
+  await loadPilot();
+  S.screen = "welcome";
+  render();
+}
+
+document.addEventListener("input", e => {
+  const key = e.target && e.target.dataset && e.target.dataset.draft;
+  if (key) S[key] = e.target.value;
+});
+document.addEventListener("submit", async e => {
+  const form = e.target.closest("[data-form]");
+  if (!form) return;
+  e.preventDefault();
+  const kind = form.dataset.form;
+  const val = id => {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  };
+  if (kind === "join") {
+    const alias = val("join-alias");
+    const agreed = document.getElementById("join-agree").checked;
+    if (alias.length < 2) {
+      S.joinError = "בחרי כינוי של שתי אותיות לפחות. אפשר כינוי מומצא.";
+      render(); return;
+    }
+    if (!agreed) {
+      S.joinError = "צריך לאשר את כללי הפרטיות והכבוד כדי להיכנס.";
+      render(); return;
+    }
+    S.joinError = ""; S.busy = true; render();
+    try { await joinPilot(alias); }
+    catch (err) {
+      S.joinError = hebrewError(err, "לא הצלחנו לצרף אותך. בדקי חיבור לאינטרנט ונסי שוב.");
+      S.screen = "welcome"; render();
+    } finally { S.busy = false; if (S.screen === "welcome") render(); }
+    return;
+  }
+  if (kind === "post") {
+    const body = S.postDraft.trim();
+    if (!body) { toast("כתבי משהו מהלב לפני הפרסום."); return; }
+    await act(async () => {
+      await insertRow("posts", { room_id:S.roomId, author_id:S.me.id, body:body, is_demo:false });
+      S.postDraft = "";
+    }, "הפוסט שלך עלה לחדר. הקהילה כאן איתך.", "הפוסט לא נשמר. נסי שוב.");
+    return;
+  }
+  if (kind === "comment") {
+    const body = S.commentDraft.trim();
+    if (!body) { toast("כתבי תגובה לפני השליחה."); return; }
+    await act(async () => {
+      await insertRow("comments", { post_id:form.dataset.id, author_id:S.me.id, body:body });
+      S.commentDraft = "";
+    }, "", "התגובה לא נשמרה. נסי שוב.");
+    return;
+  }
+  if (kind === "message") {
+    const body = S.msgDraft.trim();
+    if (!body) { toast("כתבי הודעה לפני השליחה."); return; }
+    await act(async () => {
+      await insertRow("messages", {
+        conversation_id:form.dataset.id, sender_id:S.me.id, body:body
+      });
+      S.msgDraft = "";
+    }, "", "ההודעה לא נשלחה. נסי שוב.");
+    const input = document.getElementById("chat-input");
+    if (input) input.focus();
+    return;
+  }
+  if (kind === "diary") {
+    const title = val("diary-title");
+    if (!title) { toast("תני לרשומה כותרת קצרה."); return; }
+    await act(() => insertRow("diary_entries", {
+      profile_id:S.me.id,
+      entry_date: val("diary-date") || new Date().toISOString().slice(0,10),
+      title:title, note:val("diary-note"),
+      mood:val("diary-mood"), kind:val("diary-kind")
+    }), "נשמר ביומן המסע שלך.", "הרשומה לא נשמרה. בדקי את הפרטים ונסי שוב.");
+    return;
+  }
+  if (kind === "profile") {
+    const alias = val("profile-alias");
+    if (alias.length < 2) { toast("בחרי כינוי של שתי אותיות לפחות."); return; }
+    await act(() => patchRow("profiles", S.me.id, {
+      alias:alias, name:alias, stage:val("profile-stage"), path:val("profile-path"),
+      community:val("profile-community"), city:val("profile-city"), bio:val("profile-bio")
+    }), "הפרופיל שלך עודכן.", "העדכון נכשל. ייתכן שהכינוי תפוס. נסי כינוי אחר.");
+  }
+});
+
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+  if (action === "retry") { boot(); return; }
+  if (action === "tab") {
+    S.tab = btn.dataset.tab; render();
+    try { await loadAll(); render(); } catch (err) { /* נשארים עם מה שיש */ }
+    return;
+  }
+  if (action === "open-room") { S.roomId = id; S.tab = "community"; render(); return; }
+  if (action === "open-conv") { S.convId = id; render(); return; }
+  if (action === "toggle-comments") {
+    S.openComments = S.openComments === id ? null : id;
+    S.commentDraft = ""; render(); return;
+  }
+  if (action === "report-open") { S.reportFor = S.reportFor === id ? null : id; render(); return; }
+  if (action === "report-cancel") { S.reportFor = null; render(); return; }
+  if (action === "signout-open") { S.confirmSignout = true; render(); return; }
+  if (action === "signout-cancel") { S.confirmSignout = false; render(); return; }
+  if (action === "signout") { await signOut(); return; }
+  if (action === "admin-toggle") { S.showAdmin = !S.showAdmin; render(); return; }
+  if (action === "remove-open") { S.confirmRemove = id; render(); return; }
+  if (action === "remove-cancel") { S.confirmRemove = null; render(); return; }
+
+  if (action === "hug-post") {
+    const mine = S.hugs.find(h => h.post_id === id && h.profile_id === S.me.id);
+    await act(async () => {
+      if (mine) {
+        await api("post_hugs?id=eq." + encodeURIComponent(mine.id), { method:"DELETE" });
+      } else {
+        await insertRow("post_hugs", { post_id:id, profile_id:S.me.id });
+      }
+    }, "", "החיבוק לא נשמר. נסי שוב.");
+    return;
+  }
+  if (action === "report-send") {
+    await act(async () => {
+      await insertRow("reports", {
+        post_id:id, reporter_id:S.me.id,
+        reason:"תוכן שפוגע בי או מפר את כללי הקהילה", status:"open"
+      });
+      S.reportFor = null;
+    }, "הדיווח נשלח לשני. תודה ששמרת על המרחב.", "הדיווח לא נשלח. נסי שוב.");
+    return;
+  }
+  if (action === "start-chat") {
+    const convId = await act(() => ensurePrivateConv(id), "",
+      "לא הצלחנו לפתוח שיחה. אפשר לדבר רק עם משתתפת אמיתית בפיילוט.");
+    if (convId) { S.convId = convId; S.tab = "messages"; render(); }
+    return;
+  }
+  if (action === "soft-hug") {
+    await act(async () => {
+      const convId = await ensurePrivateConv(id);
+      await insertRow("messages", {
+        conversation_id:convId, sender_id:S.me.id,
+        body:"שולחת לך חיבוק רך. בלי מילים מיותרות. אני לצידך."
+      });
+    }, "החיבוק הרך נשלח. הוא מחכה לה בהודעות.", "החיבוק לא נשלח. נסי שוב.");
+    return;
+  }
+  if (action === "request-hug") {
+    await act(async () => {
+      const group = S.convs.find(c => c.kind === "group");
+      if (!group) throw new Error("צ׳אט הקהילה לא נמצא. רענני את הדף ונסי שוב.");
+      await insertRow("messages", {
+        conversation_id:group.id, sender_id:S.me.id,
+        body:"אני צריכה חיבוק רך הערב. מי כאן איתי?"
+      });
+    }, "בקשת החיבוק נשלחה לצ׳אט המתנה לבטא. הקהילה תראה אותה שם.",
+      "הבקשה לא נשלחה. נסי שוב.");
+    return;
+  }
+  if (action === "buddy") {
+    await act(() => insertRow("buddy_requests", {
+      from_id:S.me.id, to_id:id, status:"sent"
+    }), "בקשת החברה למסע נשלחה.", "הבקשה לא נשלחה. ייתכן שכבר שלחת לה בקשה.");
+    return;
+  }
+  if (action === "diary-delete") {
+    await act(() => api("diary_entries?id=eq." + encodeURIComponent(id),
+      { method:"DELETE" }), "", "המחיקה נכשלה. נסי שוב.");
+    return;
+  }
+  if (action === "availability") {
+    await act(() => patchRow("profiles", S.me.id,
+      { available_now: !S.me.available_now }), "", "העדכון נכשל. נסי שוב.");
+    return;
+  }
+  if (action === "joining-toggle") {
+    const open = !(S.settings && S.settings.joining_open);
+    await act(() => patchRow("app_settings", 1, { joining_open: open }),
+      open ? "ההצטרפות לפיילוט פתוחה למי שיש לה קישור." : "ההצטרפות לפיילוט נסגרה.",
+      "הפעולה נכשלה. נסי שוב.");
+    return;
+  }
+  if (action === "remove") {
+    await act(async () => {
+      await patchRow("profiles", id, { removed:true, available_now:false });
+      S.confirmRemove = null;
+    }, "הגישה של המשתתפת הוסרה מהפיילוט.", "ההסרה נכשלה. נסי שוב.");
+    return;
+  }
+  if (action === "restore") {
+    await act(() => patchRow("profiles", id, { removed:false }),
+      "הגישה הוחזרה למשתתפת.", "הפעולה נכשלה. נסי שוב.");
+    return;
+  }
+  if (action === "report-hide" || action === "report-close") {
+    await act(async () => {
+      const report = S.reports.find(r => r.id === id);
+      if (action === "report-hide" && report) {
+        await patchRow("posts", report.post_id, { hidden:true });
+      }
+      await patchRow("reports", id, { status:"closed" });
+    }, "הדיווח טופל.", "הטיפול נכשל. נסי שוב.");
+    return;
+  }
+  if (action === "post-toggle") {
+    const post = S.posts.find(p => p.id === id);
+    if (post) {
+      await act(() => patchRow("posts", id, { hidden: !post.hidden }),
+        "", "הפעולה נכשלה. נסי שוב.");
+    }
+  }
+});
+
+/* הודעות חדשות מופיעות לבד בלי לרענן את הדף */
+setInterval(async () => {
+  if (S.screen !== "app" || S.tab !== "messages" || document.hidden || S.busy) return;
+  const before = S.msgSig;
+  try {
+    await loadAll();
+    if (S.msgSig !== before) {
+      const input = document.getElementById("chat-input");
+      const focused = input && document.activeElement === input;
+      const pos = focused ? input.selectionStart : null;
+      render();
+      if (focused) {
+        const next = document.getElementById("chat-input");
+        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) {} }
+      }
+    }
+  } catch (e) { /* ננסה שוב בסבב הבא */ }
+}, 5000);
+
+async function boot() {
+  S.screen = "loading";
+  document.getElementById("app").innerHTML =
+    '<div class="loading"><div>' + logo(110) +
+    '<p style="font-weight:800">טוענת את לצידך</p></div></div>';
+  try {
+    if (session && session.access_token) {
+      await loadAll();
+      if (S.me) {
+        S.screen = S.me.removed ? "removed" : "app";
+        render();
+        return;
+      }
+    }
+    await loadPilot();
+    S.screen = "welcome";
+    render();
+  } catch (e) {
+    if (session) {
+      await loadPilot();
+      S.screen = "welcome";
+      render();
+    } else {
+      S.screen = "error";
+      render();
+    }
+  }
+}
+boot();
+</script>
+</body>
+</html>
