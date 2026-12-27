@@ -106,6 +106,17 @@ create table if not exists public.diary_entries (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.food_entries (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  entry_date date not null,
+  meal text not null check (char_length(meal) between 1 and 40),
+  body text not null check (char_length(body) between 1 and 300),
+  feeling text not null default '' check (char_length(feeling) <= 40),
+  water integer not null default 0 check (water between 0 and 20),
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
   post_id uuid not null references public.posts (id) on delete cascade,
@@ -129,6 +140,7 @@ create index if not exists posts_room_created_idx on public.posts (room_id, crea
 create index if not exists comments_post_idx on public.comments (post_id, created_at);
 create index if not exists messages_conv_idx on public.messages (conversation_id, created_at);
 create index if not exists diary_profile_idx on public.diary_entries (profile_id, entry_date desc);
+create index if not exists food_profile_idx on public.food_entries (profile_id, entry_date desc);
 -- One real participant per nickname. Demo nicknames stay reusable so
 -- Shani can enter as שני even though a demo שני exists.
 create unique index if not exists profiles_real_alias_idx
@@ -300,6 +312,7 @@ alter table public.conversations enable row level security;
 alter table public.conversation_members enable row level security;
 alter table public.messages enable row level security;
 alter table public.diary_entries enable row level security;
+alter table public.food_entries enable row level security;
 alter table public.reports enable row level security;
 alter table public.buddy_requests enable row level security;
 
@@ -397,6 +410,11 @@ create policy "own diary only" on public.diary_entries for all to authenticated
   using (profile_id = public.my_profile_id())
   with check (profile_id = public.my_profile_id());
 
+drop policy if exists "own food tracker only" on public.food_entries;
+create policy "own food tracker only" on public.food_entries for all to authenticated
+  using (profile_id = public.my_profile_id())
+  with check (profile_id = public.my_profile_id());
+
 drop policy if exists "report as self" on public.reports;
 create policy "report as self" on public.reports for insert to authenticated
   with check (reporter_id = public.my_profile_id());
@@ -439,6 +457,7 @@ grant select, insert on public.conversations to authenticated;
 grant select, insert on public.conversation_members to authenticated;
 grant select, insert on public.messages to authenticated;
 grant select, insert, update, delete on public.diary_entries to authenticated;
+grant select, insert, update, delete on public.food_entries to authenticated;
 grant select, insert, update on public.reports to authenticated;
 grant select, insert, update on public.buddy_requests to authenticated;
 grant execute on function public.my_profile_id(),

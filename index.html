@@ -105,6 +105,15 @@ h1.page{font-size:1.55rem;font-weight:800;margin:.5rem 0 .25rem}
 .empty{background:var(--surface);border-radius:var(--radius);padding:1.5rem;text-align:center;color:var(--dim);margin-top:1rem;line-height:1.6}
 .loading{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5rem}
 .truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-grid{display:grid;grid-template-columns:1fr;gap:.85rem;margin-top:1.25rem}
+@media (min-width:36rem){.room-grid{grid-template-columns:1fr 1fr}}
+.room-card{background:var(--surface);border-radius:var(--radius);padding:1.25rem;text-align:right;box-shadow:0 2px 10px rgba(76,29,149,.07);width:100%}
+.room-icon{width:3rem;height:3rem;border-radius:1rem;display:flex;align-items:center;justify-content:center;color:#fff}
+.back-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface);color:var(--accent);font-weight:800;border-radius:999px;padding:.55rem 1.1rem;box-shadow:0 1px 5px rgba(76,29,149,.08)}
+.publish-card{box-shadow:0 0 0 2px rgba(109,40,184,.25),0 10px 26px rgba(76,29,149,.12)}
+.food-stats{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
+.food-stat{background:var(--bg);border-radius:1rem;padding:1rem;text-align:center}
+.food-stat b{display:block;font-size:1.5rem;font-weight:900;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -126,8 +135,9 @@ const COMMUNITIES = ["חילונית","מסורתית","דתית","חרדית","
 const S = {
   screen:"loading", tab:"home", me:null, profiles:[], rooms:[], posts:[],
   comments:[], hugs:[], convs:[], members:[], messages:[], diary:[],
+  food:[], foodReady:true,
   buddies:[], reports:[], settings:null, pilot:null, pilotError:"",
-  roomId:null, convId:null, openComments:null, reportFor:null,
+  roomId:null, roomOpen:false, convId:null, openComments:null, reportFor:null,
   confirmRemove:null, confirmSignout:false, showAdmin:false,
   joinError:"", busy:false, msgDraft:"", commentDraft:"", postDraft:"",
   msgSig:""
@@ -199,6 +209,9 @@ const ICONS = {
   apple:'<path d="M12 8c.2-2.4 1.8-4.2 4.2-4.6.2 2.6-1.5 4.6-4.2 4.6z"/><path d="M12 8c-1.2-1.4-3-2-4.7-1.5C4.6 7.3 3.4 10 4 13.2c.6 3.4 3 7.3 5 7.3 1 0 1.6-.5 3-.5s2 .5 3 .5c2 0 4.4-3.9 5-7.3.6-3.2-.6-5.9-3.3-6.7C14.9 6 13.2 6.6 12 8z"/>',
   calendar:'<rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M12 17.6c-1.8-1.2-2.8-2.2-2.8-3.3 0-.9.7-1.5 1.5-1.5.5 0 1 .3 1.3.8.3-.5.8-.8 1.3-.8.8 0 1.5.6 1.5 1.5 0 1.1-1 2.1-2.8 3.3z"/>',
   chevron:'<path d="M14.5 5 8 12l6.5 7"/>',
+  arrowRight:'<path d="M4 12h15M13 5l7 7-7 7"/>',
+  droplets:'<path d="M12 3.5c3 3.8 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6.2 5.5-10z"/>',
+  utensils:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 1.8-2.5 4.5-2.5 7H17v11M17 3v7"/>',
   sparkles:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/>',
   hand:'<path d="M7 11.5V6a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v6.5c0 4.4-2.8 8-7 8S4 16.6 3.4 12.6L2.6 8c-.2-1.2 1.4-1.9 2.2-1L7 9.5z"/>'
 };
@@ -348,6 +361,16 @@ async function loadAll() {
   S.me = session
     ? S.profiles.find(p => p.user_id === session.user_id) || null
     : null;
+  try {
+    S.food = await api("food_entries?select=*&order=entry_date.desc,created_at.desc") || [];
+    S.foodReady = true;
+  } catch (e) {
+    // The food tracker table arrives with the updated SQL. Until Shani
+    // reruns it the rest of the app keeps working and the tracker
+    // explains itself instead of breaking the whole load.
+    S.food = [];
+    S.foodReady = false;
+  }
   if (!S.roomId && S.rooms[0]) S.roomId = S.rooms[0].id;
   S.msgSig = S.messages.length + ":" +
     (S.messages.length ? S.messages[S.messages.length - 1].id : "");
@@ -548,25 +571,106 @@ function homeHtml() {
     icon("chevron",20) + "</button>";
   return html;
 }
-function communityHtml() {
-  const room = S.rooms.find(r => r.id === S.roomId) || S.rooms[0];
-  const posts = room ? S.posts.filter(p => p.room_id === room.id && !p.hidden) : [];
-  let html = '<h1 class="page">חדרי הקהילה</h1>' +
-    '<p class="muted" style="line-height:1.65;margin:0">הזרעות IUI ו IVF יחידניות בדרך לאימהות הקהילה הגאה ועוד. שתפי בקצב שלך ובכינוי שבחרת. פוסטים עם סימון דוגמה הם להמחשה בלבד.</p>' +
-    '<div class="chips" role="tablist" aria-label="בחירת חדר">' +
-    S.rooms.map(r =>
-      '<button class="chip' + (room && r.id === room.id ? " on" : "") +
-      '" role="tab" aria-selected="' + (room && r.id === room.id) +
-      '" data-action="open-room" data-id="' + r.id + '" aria-label="חדר ' + esc(r.name) + '">' +
-      esc(r.name) + "</button>").join("") + "</div>";
-  if (room) {
-    html += '<p style="background:var(--surface2);color:var(--accent);border-radius:1rem;padding:.8rem 1rem;font-weight:600;margin:0">' +
-      esc(room.description) + "</p>";
+const ROOM_ICONS = {
+  "תחילת הדרך":"sparkles", "המתנה לבטא":"moon", "בין סבבים":"sun",
+  "אחרי אובדן":"heart", "אמונה ותפילה":"flower", "תזונה וגוף":"apple"
+};
+const ROOM_COLORS = ["#6D28B8","#F26D8D","#8B5CF6","#F59E6C","#EC4899","#7C3AED","#A78BFA","#D97706","#9333EA","#7A8B6F"];
+const MEALS = ["ארוחת בוקר","ארוחת צהריים","ארוחת ערב","נשנוש","שתייה"];
+const FEELINGS = ["קלילה","שבעה וטוב לי","כבדה","בחילה","צרבת","עייפה","אנרגטית"];
+
+function foodHtml() {
+  const today = new Date().toLocaleDateString("en-CA");
+  const mine = S.food.filter(f => S.me && f.profile_id === S.me.id);
+  const todayEntries = mine.filter(f => f.entry_date === today);
+  const todayWater = todayEntries.reduce((sum, f) => sum + (f.water || 0), 0);
+  let html = '<section class="card" aria-label="מעקב אוכל אישי">' +
+    '<div class="row"><span style="color:var(--sage)">' + icon("utensils",22) + "</span>" +
+    '<h2 style="margin:0">המעקב האישי שלי</h2>' +
+    '<span class="badge" style="margin-inline-start:auto">' + icon("lock",11) + " רק את רואה</span></div>" +
+    '<p class="muted" style="line-height:1.65;margin:.5rem 0 0">רשמי מה אכלת ושתית ואיך הגוף מרגיש. זה לא מתפרסם בחדר ולא נראה לאף משתתפת אחרת.</p>';
+  if (!S.foodReady) {
+    html += '<p style="background:var(--surface2);color:var(--accent);border-radius:1rem;padding:.85rem 1rem;font-weight:700;line-height:1.65">' +
+      "המעקב האישי ייפתח אחרי ששני תריץ שוב את קוד ה SQL המעודכן ב Supabase. שאר החדר עובד כרגיל.</p></section>";
+    return html;
   }
-  html += '<form class="card" data-form="post"><label class="lbl" for="new-post">מה על הלב שלך היום</label>' +
-    '<textarea id="new-post" class="input" rows="3" maxlength="1000" data-draft="postDraft" ' +
-    'placeholder="כאן מותר לומר הכול. שמחה פחד קנאה תקווה.">' + esc(S.postDraft) + "</textarea>" +
-    '<button type="submit" class="btn btn-accent" style="margin-top:.85rem">פרסמי בחדר</button></form>';
+  html += '<div class="food-stats">' +
+    '<div class="food-stat"><b>' + todayEntries.length + '</b><span class="small muted" style="font-weight:700">רשומות אוכל היום</span></div>' +
+    '<div class="food-stat"><b>' + todayWater + '</b><span class="small muted" style="font-weight:700">כוסות מים היום</span></div></div>';
+  html += '<form data-form="food"><div class="grid2">' +
+    '<div class="field"><label class="lbl" for="food-meal">סוג ארוחה</label>' +
+    '<select id="food-meal" class="input">' + optionsHtml(MEALS, "ארוחת בוקר") + "</select></div>" +
+    '<div class="field"><label class="lbl" for="food-feeling">איך הגוף מרגיש</label>' +
+    '<select id="food-feeling" class="input">' + optionsHtml(FEELINGS, "שבעה וטוב לי") + "</select></div></div>" +
+    '<div class="field"><label class="lbl" for="food-body">מה אכלתי או שתיתי</label>' +
+    '<input id="food-body" class="input" maxlength="300" placeholder="למשל מרק ירקות חם ופרוסת לחם" /></div>' +
+    '<div class="field"><label class="lbl" for="food-water">כוסות מים עם הארוחה</label>' +
+    '<input id="food-water" class="input" type="number" inputmode="numeric" min="0" max="20" value="1" /></div>' +
+    '<button type="submit" class="btn" style="background:var(--sage);color:#fff;margin-top:1rem">' +
+    icon("plus",17) + " הוסיפי למעקב האישי</button></form>";
+  html += '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1.25rem">';
+  if (mine.length === 0) {
+    html += '<p class="small muted" style="text-align:center;margin:0">המעקב עוד ריק. הארוחה הראשונה שלך מחכה כאן.</p>';
+  }
+  mine.forEach(entry => {
+    html += '<article class="row" style="background:var(--bg);border-radius:1rem;padding:1rem;align-items:flex-start">' +
+      '<div class="grow"><div style="font-weight:800">' + esc(entry.meal) + " · " + esc(entry.body) + "</div>" +
+      '<div class="small" style="color:var(--accent);font-weight:700">' +
+      (entry.entry_date === today ? "היום" : esc(String(entry.entry_date).split("-").reverse().join("/"))) +
+      (entry.feeling ? " · הגוף מרגיש " + esc(entry.feeling) : "") +
+      (entry.water > 0 ? " · " + entry.water + " כוסות מים" : "") + "</div></div>" +
+      '<button class="icon-btn" data-action="food-delete" data-id="' + entry.id +
+      '" aria-label="מחקי את ' + esc(entry.body) + '" style="background:none;color:var(--dim)">' +
+      icon("trash",18) + "</button></article>";
+  });
+  html += '</div><p class="small muted" style="line-height:1.65;margin:1rem 0 0">המעקב תומך בלבד ואינו תחליף לייעוץ רפואי או תזונתי.</p></section>';
+  return html;
+}
+
+function communityHtml() {
+  const room = S.roomOpen ? S.rooms.find(r => r.id === S.roomId) : null;
+  if (!room) {
+    let html = '<h1 class="page">חדרי הקהילה</h1>' +
+      '<p class="muted" style="line-height:1.65;margin:0">בחרי חדר והיכנסי אליו. בתוך כל חדר יש חלון פרסום והפוסטים של אותו חדר בלבד. פוסטים עם סימון דוגמה הם להמחשה בלבד.</p>' +
+      '<div class="room-grid">';
+    S.rooms.forEach((r, i) => {
+      const count = S.posts.filter(p => p.room_id === r.id && !p.hidden).length;
+      html += '<button class="room-card" data-action="open-room" data-id="' + r.id +
+        '" aria-label="כניסה לחדר ' + esc(r.name) + '">' +
+        '<span class="room-icon" style="background:' + ROOM_COLORS[i % ROOM_COLORS.length] + '">' +
+        icon(ROOM_ICONS[r.name] || "users", 24) + "</span>" +
+        '<span style="display:block;font-size:1.15rem;font-weight:800;margin-top:.75rem">' + esc(r.name) + "</span>" +
+        '<span class="muted" style="display:block;line-height:1.6;margin-top:.25rem">' + esc(r.description) + "</span>" +
+        '<span style="display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:800;margin-top:.85rem">' +
+        '<span class="small">' + count + ' פוסטים בחדר</span>' +
+        '<span style="display:inline-flex;align-items:center;gap:.25rem">כניסה לחדר ' + icon("chevron",17) + "</span></span>" +
+        (r.name === "תזונה וגוף"
+          ? '<span class="small" style="display:flex;align-items:center;gap:.35rem;color:var(--sage);font-weight:700;margin-top:.5rem">' +
+            icon("lock",13) + " כולל מעקב אוכל אישי שרק את רואה</span>"
+          : "") +
+        "</button>";
+    });
+    return html + "</div>";
+  }
+  const posts = S.posts.filter(p => p.room_id === room.id && !p.hidden);
+  let html = '<div style="padding-top:.5rem"><button class="back-btn" data-action="back-rooms" aria-label="חזרה לכל החדרים">' +
+    icon("arrowRight",17) + " כל החדרים</button></div>" +
+    '<header class="row" style="margin-top:1rem;align-items:flex-start">' +
+    '<span class="room-icon" style="width:3.5rem;height:3.5rem;border-radius:1.25rem;background:var(--accent)">' +
+    icon(ROOM_ICONS[room.name] || "users", 28) + "</span>" +
+    '<div><h1 class="page" style="margin:0">' + esc(room.name) + "</h1>" +
+    '<p class="muted" style="margin:.15rem 0 0">' + esc(room.description) + "</p></div></header>";
+  html += '<form class="card publish-card" data-form="post" aria-label="חלון פרסום בחדר ' + esc(room.name) + '">' +
+    '<div class="row">' + avatar(S.me, 40) +
+    '<label class="lbl" for="new-post" style="margin:0;font-size:1.05rem;font-weight:800">חלון פרסום בחדר ' + esc(room.name) + "</label></div>" +
+    '<textarea id="new-post" class="input" rows="3" maxlength="1000" data-draft="postDraft" style="margin-top:.85rem" ' +
+    'placeholder="' + (room.name === "תזונה וגוף"
+      ? "שתפי רעיון לארוחה חמה הליכה עדינה או איך הגוף מרגיש היום"
+      : "כאן מותר לומר הכול. שמחה פחד קנאה תקווה.") + '">' + esc(S.postDraft) + "</textarea>" +
+    '<button type="submit" class="btn purple-btn" style="margin-top:.85rem" aria-label="פרסמי בחדר ' + esc(room.name) + '">פרסמי בחדר ' + esc(room.name) + "</button>" +
+    '<p class="small muted" style="text-align:center;margin:.6rem 0 0">הפוסט יופיע רק כאן בחדר ' + esc(room.name) + " בכינוי " + esc(S.me.alias) + ".</p></form>";
+  if (room.name === "תזונה וגוף") html += foodHtml();
+  html += '<div class="section-head"><h2>מהנשים בחדר</h2></div>';
   html += posts.length
     ? posts.map(p => postCard(p, false)).join("")
     : '<div class="empty">החדר שקט כרגע. המילים שלך יכולות להיות הראשונות שמחממות אותו.</div>';
@@ -697,8 +801,8 @@ function journeyHtml() {
     "</section>" +
     '<section class="card" style="margin-top:0" aria-label="תזונה וגוף">' +
     '<span style="color:var(--sage)">' + icon("leaf",24) + "</span><h2 style=\"margin-top:.5rem\">תזונה וגוף</h2>" +
-    '<p class="small muted" style="line-height:1.65;margin:0">רעיונות לארוחות חמות הליכה עדינה ושינה טובה בתוך הטיפולים. התוכן כאן תומך בלבד ואינו תחליף לייעוץ רפואי.</p>' +
-    (bodyRoom ? '<button class="btn-soft" data-action="open-room" data-id="' + bodyRoom.id + '" style="margin-top:.85rem">לחדר התזונה</button>' : "") +
+    '<p class="small muted" style="line-height:1.65;margin:0">רעיונות לארוחות חמות הליכה עדינה ושינה טובה בתוך הטיפולים. בחדר מחכה גם מעקב אוכל אישי שרק את רואה.</p>' +
+    (bodyRoom ? '<button class="btn-soft" data-action="open-room" data-id="' + bodyRoom.id + '" style="margin-top:.85rem">לחדר התזונה ולמעקב האישי</button>' : "") +
     "</section></div>";
   return html;
 }
@@ -913,6 +1017,7 @@ async function joinPilot(alias) {
 async function signOut() {
   saveSession(null);
   S.me = null; S.profiles = []; S.posts = []; S.convs = []; S.messages = [];
+  S.food = []; S.roomOpen = false;
   S.confirmSignout = false; S.joinError = "";
   await loadPilot();
   S.screen = "welcome";
@@ -993,6 +1098,19 @@ document.addEventListener("submit", async e => {
     }), "נשמר ביומן המסע שלך.", "הרשומה לא נשמרה. בדקי את הפרטים ונסי שוב.");
     return;
   }
+  if (kind === "food") {
+    const body = val("food-body");
+    if (!body) { toast("כתבי מה אכלת או שתית."); return; }
+    const water = Math.max(0, Math.min(20, Number(val("food-water")) || 0));
+    await act(() => insertRow("food_entries", {
+      profile_id:S.me.id,
+      entry_date: new Date().toLocaleDateString("en-CA"),
+      meal:val("food-meal"), body:body,
+      feeling:val("food-feeling"), water:water
+    }), "נשמר במעקב האישי שלך. רק את רואה את זה.",
+      "הרשומה לא נשמרה. ייתכן ששני עוד צריכה להריץ את קוד ה SQL המעודכן ב Supabase.");
+    return;
+  }
   if (kind === "profile") {
     const alias = val("profile-alias");
     if (alias.length < 2) { toast("בחרי כינוי של שתי אותיות לפחות."); return; }
@@ -1010,11 +1128,17 @@ document.addEventListener("click", async e => {
   const id = btn.dataset.id;
   if (action === "retry") { boot(); return; }
   if (action === "tab") {
-    S.tab = btn.dataset.tab; render();
+    S.tab = btn.dataset.tab;
+    if (S.tab === "community") S.roomOpen = false;
+    render(); window.scrollTo(0, 0);
     try { await loadAll(); render(); } catch (err) { /* נשארים עם מה שיש */ }
     return;
   }
-  if (action === "open-room") { S.roomId = id; S.tab = "community"; render(); return; }
+  if (action === "open-room") {
+    S.roomId = id; S.roomOpen = true; S.tab = "community"; render(); window.scrollTo(0, 0);
+    return;
+  }
+  if (action === "back-rooms") { S.roomOpen = false; render(); window.scrollTo(0, 0); return; }
   if (action === "open-conv") { S.convId = id; render(); return; }
   if (action === "toggle-comments") {
     S.openComments = S.openComments === id ? null : id;
@@ -1086,6 +1210,11 @@ document.addEventListener("click", async e => {
   }
   if (action === "diary-delete") {
     await act(() => api("diary_entries?id=eq." + encodeURIComponent(id),
+      { method:"DELETE" }), "", "המחיקה נכשלה. נסי שוב.");
+    return;
+  }
+  if (action === "food-delete") {
+    await act(() => api("food_entries?id=eq." + encodeURIComponent(id),
       { method:"DELETE" }), "", "המחיקה נכשלה. נסי שוב.");
     return;
   }
