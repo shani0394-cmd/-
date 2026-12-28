@@ -277,7 +277,7 @@ const S = {
   comments:[], hugs:[], convs:[], members:[], messages:[], diary:[],
   food:[], foodReady:true,
   notifications:[], notifReady:true, showNotifs:false, profileViewId:null,
-  seenPopups:{}, popupId:null, notifSig:"", focusPostId:null, contentSig:"",
+  seenPopups:{}, popupId:null, autoReadNotifs:{}, notifSig:"", focusPostId:null, contentSig:"",
   buddies:[], reports:[], settings:null, pilot:null, pilotError:"",
   roomId:null, roomOpen:false, convId:null, openComments:null, reportFor:null,
   confirmRemove:null, confirmSignout:false, showAdmin:false,
@@ -571,7 +571,16 @@ async function loadAll() {
 }
 
 /* ---------- התראות על תגובות ---------- */
-function unreadNotifs() { return S.notifications.filter(n => !n.read_at); }
+/* A message in the conversation she is already looking at needs no
+   popup and no red sign: she sees it arrive in the window itself.
+   Every other notification still pops up and counts. */
+function isOpenConvNotif(n) {
+  return S.tab === "messages" && !!S.convId && n.kind === "message" &&
+    String(n.conversation_id) === String(S.convId);
+}
+function unreadNotifs() {
+  return S.notifications.filter(n => !n.read_at && !isOpenConvNotif(n));
+}
 function msgSeenAt() {
   try { return Number(localStorage.getItem("letsidekh-msg-seen") || 0) || 0; }
   catch (e) { return 0; }
@@ -584,12 +593,14 @@ function markMessagesSeen() {
   }
 }
 function unreadMessageCount() {
-  if (!S.me || S.tab === "messages") return 0;
+  if (!S.me) return 0;
   const fromNotifs = S.notifications.filter(
-    n => !n.read_at && n.kind === "message").length;
+    n => !n.read_at && n.kind === "message" && !isOpenConvNotif(n)).length;
   const seen = msgSeenAt();
   const unseen = S.messages.filter(m =>
     m.sender_id !== S.me.id &&
+    !(S.tab === "messages" && S.convId &&
+      String(m.conversation_id) === String(S.convId)) &&
     (new Date(m.created_at).getTime() || 0) > seen).length;
   return Math.max(fromNotifs, unseen);
 }
@@ -633,6 +644,19 @@ function notifBodyText(n) {
 }
 function maybeShowNotifPopup() {
   if (!S.me || S.screen !== "app") return;
+  /* Quietly mark read the messages of the conversation she is in,
+     and take down a popup about that same conversation. */
+  S.notifications.forEach(n => {
+    if (n.read_at || !isOpenConvNotif(n)) return;
+    S.seenPopups[n.id] = true;
+    if (S.popupId === n.id) hideNotifPopup();
+    if (!S.autoReadNotifs[n.id]) {
+      S.autoReadNotifs[n.id] = true;
+      n.read_at = new Date().toISOString();
+      patchRow("notifications", n.id, { read_at: n.read_at })
+        .catch(() => { delete S.autoReadNotifs[n.id]; n.read_at = null; });
+    }
+  });
   const fresh = unreadNotifs().find(n => !S.seenPopups[n.id]);
   if (!fresh) return;
   S.seenPopups[fresh.id] = true;
@@ -856,8 +880,30 @@ function homeHtml() {
   const me = S.me;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "בוקר טוב" : hour < 18 ? "צהריים טובים" : "ערב טוב";
-  const available = S.profiles.filter(p =>
-    isReal(p) && !p.removed && p.available_now && p.id !== me.id);
+  /* On entry she sees the women who are on the site right now, not
+     only the ones who remembered to switch on availability. */
+  const onlineNow = S.profiles
+    .filter(p => isReal(p) && !p.removed && p.id !== me.id && isOnline(p))
+    .sort((a, b) =>
+      Number(!!b.available_now) - Number(!!a.available_now) ||
+      String(a.alias).localeCompare(String(b.alias), "he"));
+  const availableOffline = S.profiles.filter(p =>
+    isReal(p) && !p.removed && p.available_now && p.id !== me.id && !isOnline(p));
+  function personRow(p, status) {
+    return '<div class="now-item">' + avatar(p, 44) +
+      '<div class="grow"><div>' + nameBtn(p) +
+      (p.is_admin ? ' <span class="badge">מנהלת</span>' : "") + "</div>" +
+      '<div class="small" style="font-weight:800">' +
+      '<span aria-hidden="true" style="display:inline-block;width:.65rem;height:.65rem;border-radius:999px;vertical-align:middle;margin-inline-end:.35rem;background:' +
+      (isOnline(p) ? "#22C55E" : "#D8C7EC") +
+      ';box-shadow:0 0 0 2px rgba(255,255,255,.7)"></span>' + status + "</div>" +
+      '<div class="small" style="opacity:.85">' + esc(p.stage) +
+      (p.city ? " · " + esc(p.city) : "") + "</div></div>" +
+      '<button class="icon-btn" data-action="soft-hug" data-id="' + p.id +
+      '" aria-label="שלחי חיבוק רך ל' + esc(p.alias) + '">' + icon("heart",20) + "</button>" +
+      '<button class="btn-white" data-action="start-chat" data-id="' + p.id +
+      '" aria-label="דברי עם ' + esc(p.alias) + '">לדבר</button></div>';
+  }
   const latest = S.posts.filter(p => !p.hidden).slice(0, 2);
   const faithRoom = S.rooms.find(r => r.name === "אמונה ותפילה");
   const bodyRoom = S.rooms.find(r => r.name === "תזונה וגוף");
@@ -875,29 +921,38 @@ function homeHtml() {
     '<p class="muted" style="font-weight:600;margin:.4rem 0">' + greeting + " " + esc(me.alias) + "</p>" +
     '<span class="pill">' + icon("lock",13) + " פיילוט סגור · " + participantCount() +
     " מתוך " + ((S.settings && S.settings.capacity) || 15) + " משתתפות</span></header>";
+  html += '<section class="now" aria-label="נשים באתר עכשיו"><div class="row" style="flex-wrap:wrap">' +
+    icon("hand",22) + "<h2>נשים באתר עכשיו</h2>" +
+    '<span class="badge" style="margin-inline-start:auto;background:rgba(255,255,255,.2);color:#fff">' +
+    (onlineNow.length === 0
+      ? "אף אחת לא מחוברת כרגע"
+      : onlineNow.length === 1
+        ? "אחת מחוברת עכשיו"
+        : onlineNow.length + " מחוברות עכשיו") +
+    "</span></div>" +
+    '<p class="sub">אלה הנשים שנמצאות עכשיו באתר. נקודה ירוקה אומרת שהיא מחוברת. לחצי לדבר כדי לפתוח איתה שיחה פרטית.</p>';
+  if (onlineNow.length === 0) {
+    html += '<p class="small" style="opacity:.92;line-height:1.6">אף אחת לא מחוברת כרגע. כשתיכנס משתתפת לאתר היא תופיע כאן מיד עם נקודה ירוקה, בלי לרענן.</p>';
+  }
+  onlineNow.forEach(p => {
+    html += personRow(p, p.available_now ? "מחוברת וזמינה לשיחה" : "מחוברת עכשיו");
+  });
+  if (availableOffline.length > 0) {
+    html += '<h3 style="margin:1.25rem 0 0;font-size:1rem">זמינות לשיחה גם כשלא מחוברות</h3>';
+    availableOffline.slice(0, 4).forEach(p => {
+      html += personRow(p, "זמינה לשיחה");
+    });
+    if (availableOffline.length > 4) {
+      html += '<p class="small" style="opacity:.92;margin-top:.5rem">ועוד ' +
+        (availableOffline.length - 4) + ' זמינות. כולן במסך הודעות.</p>';
+    }
+  }
+  html += '<button class="btn" data-action="request-hug" style="background:rgba(255,255,255,.2);color:#fff;margin-top:1rem">' +
+    "אני צריכה חיבוק רך עכשיו</button></section>";
   html += '<section class="grid3" aria-label="קיצורי דרך">' +
     shortcuts.map(s =>
       '<button class="shortcut" ' + s[2] + ' aria-label="' + s[0] + '">' +
       icon(s[1],26) + "<span>" + s[0] + "</span></button>").join("") + "</section>";
-  html += '<section class="now" aria-label="מי לצידי עכשיו"><div class="row">' +
-    icon("hand",22) + "<h2>מי לצידי עכשיו</h2></div>" +
-    '<p class="sub">נשים זמינות לשיחה ברגע זה. בלי הסברים ובלי שיפוט.</p>';
-  if (available.length === 0) {
-    html += '<p class="small" style="opacity:.92;line-height:1.6">אין כרגע משתתפות זמינות. סמני זמינות בפרופיל או כתבי בחדרים ובצ׳אט המתנה לבטא.</p>';
-  }
-  available.slice(0, 4).forEach(p => {
-    html += '<div class="now-item">' + avatar(p, 44) +
-      '<div class="grow"><div>' + nameBtn(p) +
-      (p.is_admin ? ' <span class="badge">מנהלת</span>' : "") + "</div>" +
-      '<div class="small" style="opacity:.92">' + esc(p.stage) +
-      (p.city ? " · " + esc(p.city) : "") + "</div></div>" +
-      '<button class="icon-btn" data-action="soft-hug" data-id="' + p.id +
-      '" aria-label="שלחי חיבוק רך ל' + esc(p.alias) + '">' + icon("heart",20) + "</button>" +
-      '<button class="btn-white" data-action="start-chat" data-id="' + p.id +
-      '" aria-label="דברי עם ' + esc(p.alias) + '">לדבר</button></div>';
-  });
-  html += '<button class="btn" data-action="request-hug" style="background:rgba(255,255,255,.2);color:#fff;margin-top:1rem">' +
-    "אני צריכה חיבוק רך עכשיו</button></section>";
   html += '<div class="section-head"><h2>מהלב של הקהילה</h2>' +
     '<button class="link-btn" data-action="tab" data-tab="community">לכל החדרים ' +
     icon("chevron",17) + "</button></div>";
@@ -1336,7 +1391,7 @@ function profileHtml() {
     icon(me.available_now ? "sun" : "moon", 24) + "</span>" +
     '<div class="grow"><div style="font-weight:800">' +
     (me.available_now ? "את זמינה עכשיו לשיחה" : "את לא זמינה עכשיו") + "</div>" +
-    '<div class="small muted">משתתפות אחרות יראו אותך במי לצידי עכשיו רק כשתבחרי להיות זמינה.</div></div>' +
+    '<div class="small muted">כשתהיי מחוברת תופיעי בנשים באתר עכשיו במסך הבית עם נקודה ירוקה. סימון זמינות מוסיף ליד שמך זמינה לשיחה.</div></div>' +
     '<button class="' + (me.available_now ? "btn-soft" : "btn-soft purple-btn") +
     '" data-action="availability" aria-pressed="' + !!me.available_now + '" aria-label="' +
     (me.available_now ? "סמני שאינך זמינה" : "סמני שאת זמינה") + '">' +
@@ -1505,6 +1560,7 @@ function notificationsHtml() {
     }
     S.notifications.forEach(n => {
       const actor = byId(n.actor_id);
+      const effectiveRead = n.read_at || isOpenConvNotif(n);
       const inner = avatar(actor, 38, true) +
         '<span class="grow"><span style="font-weight:800">' + esc(notifTitle(n)) + "</span>" +
         '<span class="small muted" style="display:block">' + esc(notifWhere(n)) +
@@ -1521,10 +1577,10 @@ function notificationsHtml() {
             esc(actor ? actor.alias : "המשתתפת") + '" style="padding:.65rem 1.3rem">דחי</button></span>'
           : "") +
         "</span>" +
-        (n.read_at ? "" : '<span class="unread-dot" aria-hidden="true"></span>');
+        (effectiveRead ? "" : '<span class="unread-dot" aria-hidden="true"></span>');
       html += pendingBuddy(n)
-        ? '<div class="notif-item' + (n.read_at ? "" : " unread") + '">' + inner + "</div>"
-        : '<button class="notif-item' + (n.read_at ? "" : " unread") +
+        ? '<div class="notif-item' + (effectiveRead ? "" : " unread") + '">' + inner + "</div>"
+        : '<button class="notif-item' + (effectiveRead ? "" : " unread") +
           '" data-action="notif-open" data-id="' + n.id +
           '" aria-label="' + esc(notifTitle(n)) + ". " + notifActionLabel(n) + '">' +
           inner + "</button>";
@@ -1877,7 +1933,7 @@ document.addEventListener("click", async e => {
   if (action === "back-rooms") {
     S.roomOpen = false; S.focusPostId = null; render(); window.scrollTo(0, 0); return;
   }
-  if (action === "open-conv") { S.convId = id; render(); return; }
+  if (action === "open-conv") { S.convId = id; render(); maybeShowNotifPopup(); return; }
   if (action === "close-conv") { S.convId = null; render(); window.scrollTo(0, 0); return; }
   if (action === "toggle-comments") {
     S.openComments = S.openComments === id ? null : id;
@@ -1916,7 +1972,7 @@ document.addEventListener("click", async e => {
     S.profileViewId = null;
     const convId = await act(() => ensurePrivateConv(id), "",
       "לא הצלחנו לפתוח שיחה. אפשר לדבר רק עם משתתפת אמיתית בפיילוט.");
-    if (convId) { S.convId = convId; S.tab = "messages"; render(); }
+    if (convId) { S.convId = convId; S.tab = "messages"; render(); maybeShowNotifPopup(); }
     return;
   }
   if (action === "profile-hug") {
@@ -1956,7 +2012,7 @@ document.addEventListener("click", async e => {
   if (action === "start-chat") {
     const convId = await act(() => ensurePrivateConv(id), "",
       "לא הצלחנו לפתוח שיחה. אפשר לדבר רק עם משתתפת אמיתית בפיילוט.");
-    if (convId) { S.convId = convId; S.tab = "messages"; render(); }
+    if (convId) { S.convId = convId; S.tab = "messages"; render(); maybeShowNotifPopup(); }
     return;
   }
   if (action === "soft-hug") {
@@ -2005,7 +2061,7 @@ document.addEventListener("click", async e => {
       ? "אישרת את בקשת החברה למסע. אפשר לדבר איתה בהודעות."
       : "הבקשה נדחתה בעדינות. היא תקבל הודעה.",
     "התשובה לא נשמרה. נסי שוב.");
-    if (accept && convId) { S.convId = convId; S.tab = "messages"; render(); }
+    if (accept && convId) { S.convId = convId; S.tab = "messages"; render(); maybeShowNotifPopup(); }
     return;
   }
   if (action === "diary-delete") {
