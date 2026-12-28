@@ -50,7 +50,7 @@ label.lbl{display:block;font-weight:700;margin-bottom:.35rem}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
 .chip{border-radius:999px;padding:.55rem 1rem;font-weight:600;background:var(--surface);color:var(--dim);box-shadow:0 1px 5px rgba(76,29,149,.08)}
 .chip.on{background:var(--accent);color:var(--on-accent)}
-.badge{display:inline-block;border-radius:999px;background:var(--surface2);color:var(--accent);padding:.1rem .6rem;font-size:.75rem;font-weight:700;vertical-align:middle}
+.badge{display:inline-block;white-space:nowrap;border-radius:999px;background:var(--surface2);color:var(--accent);padding:.1rem .6rem;font-size:.75rem;font-weight:700;vertical-align:middle}
 .pill{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;background:rgba(255,255,255,.72);color:var(--accent);padding:.3rem .8rem;font-size:.8rem;font-weight:700}
 @media (prefers-color-scheme:dark){.pill{background:rgba(255,255,255,.14);color:var(--text)}}
 .avatar{flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;font-weight:800}
@@ -1006,61 +1006,161 @@ function convLabel(conv) {
   return other ? other.alias : conv.title || "שיחה פרטית";
 }
 function messagesHtml() {
-  const active = S.convs.find(c => c.id === S.convId) || S.convs[0];
-  let html = '<h1 class="page">הודעות</h1>' +
-    '<p class="muted" style="line-height:1.65;margin:0">שיחות פרטיות עם משתתפות הפיילוט וצ׳אט המתנה לבטא של כולן יחד.</p>' +
-    '<div class="chips" aria-label="בחירת שיחה">' +
-    S.convs.map(c => {
-      const unreadHere = S.notifications.filter(
-        n => !n.read_at && n.kind === "message" &&
-          n.conversation_id === c.id).length;
-      return '<button class="chip' + (active && c.id === active.id ? " on" : "") +
-        '" data-action="open-conv" data-id="' + c.id + '" aria-label="שיחה עם ' +
-        esc(convLabel(c)) +
-        (unreadHere > 0 ? ", " + unreadHere + " הודעות לא נקראו" : "") + '">' +
-        icon(c.kind === "group" ? "users" : "message",15) +
-        " " + esc(convLabel(c)) +
-        (unreadHere > 0
-          ? ' <span class="chip-badge" aria-hidden="true">' + unreadHere + "</span>"
-          : "") +
-        "</button>";
-    }).join("") + "</div>";
-  if (!active) {
-    return html + '<div class="empty">אין שיחות עדיין. בחרי אישה זמינה במסך הבית והתחילי לדבר.</div>';
-  }
-  const msgs = S.messages.filter(m => m.conversation_id === active.id);
-  html += '<section class="card" aria-label="חלון השיחה" style="margin-top:0">';
-  if (active.kind === "private") {
-    const other = byId(convMembers(active.id).find(id => id !== S.me.id));
-    if (other) {
-      html += '<div class="row" style="border-bottom:1px solid var(--border);padding-bottom:.85rem;margin-bottom:.85rem">' +
-        avatar(other, 44) +
+  const active = S.convs.find(c => c.id === S.convId);
+  if (active) {
+    const msgs = S.messages.filter(m => m.conversation_id === active.id);
+    const other = active.kind === "private"
+      ? byId(convMembers(active.id).find(id => id !== S.me.id))
+      : null;
+    let html = '<button class="back-btn" data-action="close-conv" ' +
+      'aria-label="חזרה לכל ההתכתבויות">' + icon("message", 16) +
+      " חזרה לכל ההתכתבויות</button>";
+    html += '<section class="card" aria-label="חלון השיחה">';
+    html += '<div class="row" style="border-bottom:1px solid var(--border);padding-bottom:.85rem;margin-bottom:.85rem">';
+    if (active.kind === "group") {
+      html += '<span class="avatar" aria-hidden="true" style="width:44px;height:44px;background:var(--accent);color:var(--on-accent)">' +
+        icon("users", 21) + "</span>" +
+        '<div class="grow"><div style="font-weight:800">' + esc(convLabel(active)) + "</div>" +
+        '<div class="small muted">התכתבות של כל משתתפות הפיילוט יחד</div></div>';
+    } else if (other) {
+      html += avatar(other, 44) +
         '<div class="grow"><div>' + nameBtn(other) + "</div>" +
         '<div class="small muted">' +
         (other.available_now ? "זמינה עכשיו לשיחה" : esc(other.stage)) +
-        " · לחצי על השם לפרופיל הקצר</div></div></div>";
+        " · ההתכתבות פרטית ורק שתיכן רואות אותה</div></div>";
     }
+    html += '</div><div class="chat-box" id="chat-box">';
+    if (msgs.length === 0) {
+      html += '<p class="muted" style="text-align:center;padding:1.5rem 0;line-height:1.65">עוד לא התכתבתן. מילה ראשונה קטנה יכולה לפתוח לב.</p>';
+    }
+    msgs.forEach(m => {
+      const mine = m.sender_id === S.me.id;
+      const sender = byId(m.sender_id);
+      html += '<div class="msg' + (mine ? " mine" : "") + '">' +
+        (mine ? "" : avatar(sender, 30)) +
+        '<div class="bubble">' +
+        (!mine && active.kind === "group"
+          ? '<div class="who">' + nameBtn(sender) + "</div>" : "") +
+        "<div>" + esc(m.body) + '</div><div class="when">' + timeLabel(m.created_at) + "</div></div></div>";
+    });
+    html += '</div><form class="send-row" data-form="message" data-id="' + active.id +
+      '" style="border-top:1px solid var(--border);padding-top:.85rem">' +
+      '<label for="chat-input" style="position:absolute;left:-9999px">כתיבת הודעה</label>' +
+      '<input id="chat-input" class="input" maxlength="1000" data-draft="msgDraft" value="' +
+      esc(S.msgDraft) + '" placeholder="' +
+      (active.kind === "group"
+        ? "כתבי לכולן מהלב"
+        : "כתבי ל" + esc(other ? other.alias : "המשתתפת") + " מהלב") +
+      '" autocomplete="off" />' +
+      '<button type="submit" class="send-btn" aria-label="שליחת הודעה">' + icon("send",20) + "</button></form></section>";
+    return html;
   }
-  html += '<div class="chat-box" id="chat-box">';
-  if (msgs.length === 0) {
-    html += '<p class="muted" style="text-align:center;padding:1.5rem 0">עוד לא דיברתן. מילה ראשונה קטנה יכולה לפתוח לב.</p>';
-  }
-  msgs.forEach(m => {
-    const mine = m.sender_id === S.me.id;
-    const sender = byId(m.sender_id);
-    html += '<div class="msg' + (mine ? " mine" : "") + '">' +
-      (mine ? "" : avatar(sender, 30)) +
-      '<div class="bubble">' +
-      (!mine && active.kind === "group"
-        ? '<div class="who">' + nameBtn(sender) + "</div>" : "") +
-      "<div>" + esc(m.body) + '</div><div class="when">' + timeLabel(m.created_at) + "</div></div></div>";
+
+  const participants = S.profiles
+    .filter(p => isReal(p) && !p.removed && p.id !== S.me.id)
+    .sort((a, b) =>
+      Number(!!b.available_now) - Number(!!a.available_now) ||
+      String(a.alias).localeCompare(String(b.alias), "he"));
+  const privateWith = {};
+  S.convs.forEach(c => {
+    if (c.kind !== "private") return;
+    const otherId = convMembers(c.id).find(id => id !== S.me.id);
+    if (otherId) privateWith[otherId] = c.id;
   });
-  html += '</div><form class="send-row" data-form="message" data-id="' + active.id +
-    '" style="border-top:1px solid var(--border);padding-top:.85rem">' +
-    '<label for="chat-input" style="position:absolute;left:-9999px">כתיבת הודעה</label>' +
-    '<input id="chat-input" class="input" maxlength="1000" data-draft="msgDraft" value="' +
-    esc(S.msgDraft) + '" placeholder="כתבי מהלב" autocomplete="off" />' +
-    '<button type="submit" class="send-btn" aria-label="שליחת הודעה">' + icon("send",20) + "</button></form></section>";
+  const lastOf = c => {
+    const list = S.messages.filter(m => m.conversation_id === c.id);
+    return list.length ? list[list.length - 1] : null;
+  };
+  const sortedConvs = S.convs.slice().sort((a, b) => {
+    const la = lastOf(a), lb = lastOf(b);
+    const ta = la ? new Date(la.created_at).getTime() || 0 : 0;
+    const tb = lb ? new Date(lb.created_at).getTime() || 0 : 0;
+    return tb - ta;
+  });
+
+  let html = '<h1 class="page">הודעות</h1>' +
+    '<p class="muted" style="line-height:1.65;margin:0">כאן מתכתבים בפרטי אחת עם השנייה. ' +
+    "בחרי משתתפת וכתבי לה, או היכנסי לצ׳אט המתנה לבטא של כולן יחד. " +
+    "כשתגיע הודעה חדשה יופיע סימן אדום עם מספר.</p>";
+
+  html += '<div class="section-head"><h2>ההתכתבויות שלי</h2></div>';
+  if (sortedConvs.length === 0) {
+    html += '<div class="empty" style="margin-top:0">עוד אין התכתבויות. בחרי משתתפת למטה וכתבי לה מילה ראשונה.</div>';
+  } else {
+    html += '<div style="display:flex;flex-direction:column;gap:.65rem">';
+    sortedConvs.forEach(c => {
+      const other = c.kind === "private"
+        ? byId(convMembers(c.id).find(id => id !== S.me.id))
+        : null;
+      const label = convLabel(c);
+      const last = lastOf(c);
+      const unreadHere = S.notifications.filter(
+        n => !n.read_at && n.kind === "message" &&
+          n.conversation_id === c.id).length;
+      let preview = "עוד לא נכתבו הודעות. לחצי כדי לכתוב ראשונה.";
+      if (last) {
+        const sender = byId(last.sender_id);
+        preview = (last.sender_id === S.me.id
+          ? "את: "
+          : c.kind === "group"
+            ? (sender ? sender.alias : "משתתפת") + ": "
+            : "") + last.body;
+      }
+      html += '<button data-action="open-conv" data-id="' + c.id +
+        '" aria-label="' + (unreadHere > 0
+          ? "התכתבות עם " + esc(label) + ", " + unreadHere + " הודעות לא נקראו"
+          : "התכתבות עם " + esc(label)) + '"' +
+        ' style="display:flex;align-items:center;gap:.75rem;width:100%;text-align:right;' +
+        'background:var(--surface);border-radius:var(--radius);padding:1rem;' +
+        'box-shadow:0 2px 10px rgba(76,29,149,.07)">' +
+        (c.kind === "group"
+          ? '<span class="avatar" aria-hidden="true" style="width:48px;height:48px;background:var(--accent);color:var(--on-accent)">' + icon("users", 22) + "</span>"
+          : avatar(other, 48, true)) +
+        '<span class="grow"><span style="font-weight:800">' + esc(label) + "</span>" +
+        (c.kind === "group"
+          ? ' <span class="badge">כולן יחד</span>' : "") +
+        '<span class="small muted truncate" style="display:block;margin-top:.15rem">' +
+        esc(preview) + "</span></span>" +
+        '<span style="display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:none">' +
+        (last ? '<span class="small muted" style="font-size:.7rem;font-weight:600">' +
+          timeLabel(last.created_at) + "</span>" : "") +
+        (unreadHere > 0
+          ? '<span class="chip-badge" aria-hidden="true">' + unreadHere + "</span>"
+          : "") +
+        "</span></button>";
+    });
+    html += "</div>";
+  }
+
+  html += '<div class="section-head"><h2>לכתוב למשתתפת</h2></div>' +
+    '<p class="small muted" style="margin:0 0 .85rem;line-height:1.65">' +
+    "כל משתתפות הפיילוט כאן. ההתכתבות פרטית ורק שתיכן רואות אותה. " +
+    "לחיצה על שם או תמונה פותחת פרופיל קצר.</p>";
+  if (participants.length === 0) {
+    html += '<div class="empty" style="margin-top:0">עוד לא הצטרפו משתתפות נוספות. ' +
+      "כשאישה תיכנס בכינוי היא תופיע כאן ואפשר יהיה להתכתב איתה.</div>";
+  } else {
+    html += '<div style="display:flex;flex-direction:column;gap:.65rem">';
+    participants.forEach(p => {
+      const existing = !!privateWith[p.id];
+      html += '<div class="row" style="background:var(--surface);border-radius:var(--radius);' +
+        'padding:1rem;box-shadow:0 2px 10px rgba(76,29,149,.07)">' +
+        avatar(p, 48) +
+        '<div class="grow"><div>' + nameBtn(p) +
+        (p.is_admin ? ' <span class="badge">מנהלת הפיילוט</span>' : "") +
+        '</div><div class="small muted truncate" style="margin-top:.15rem">' +
+        (p.available_now ? "זמינה עכשיו לשיחה" : esc(p.stage)) +
+        '</div></div>' +
+        '<button class="btn-soft" data-action="start-chat" data-id="' + p.id +
+        '" aria-label="' + (existing
+          ? "להמשיך להתכתב עם " + esc(p.alias)
+          : "לכתוב ל" + esc(p.alias)) + '"' +
+        ' style="background:var(--accent);color:var(--on-accent);flex:none;display:inline-flex;align-items:center;gap:.35rem">' +
+        icon("message", 16) + (existing ? "להמשיך" : "לכתוב לה") +
+        "</button></div>";
+    });
+    html += "</div>";
+  }
   return html;
 }
 function optionsHtml(values, current) {
@@ -1690,6 +1790,7 @@ document.addEventListener("click", async e => {
     S.tab = btn.dataset.tab;
     S.focusPostId = null;
     if (S.tab === "community") S.roomOpen = false;
+    if (S.tab === "messages") S.convId = null;
     render(); window.scrollTo(0, 0);
     try { await loadAll(); render(); } catch (err) { /* נשארים עם מה שיש */ }
     return;
@@ -1703,6 +1804,7 @@ document.addEventListener("click", async e => {
     S.roomOpen = false; S.focusPostId = null; render(); window.scrollTo(0, 0); return;
   }
   if (action === "open-conv") { S.convId = id; render(); return; }
+  if (action === "close-conv") { S.convId = null; render(); window.scrollTo(0, 0); return; }
   if (action === "toggle-comments") {
     S.openComments = S.openComments === id ? null : id;
     S.commentDraft = ""; render(); return;
