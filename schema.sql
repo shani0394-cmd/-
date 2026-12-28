@@ -134,6 +134,12 @@ alter table public.profiles add column if not exists marital_status text not nul
 alter table public.profiles add column if not exists looking_for text not null default '';
 alter table public.profiles add column if not exists profile_public boolean not null default true;
 
+-- Presence, like the green dot on Facebook. The app quietly stamps
+-- last_seen_at while a woman has it open; she shows as connected for
+-- about a minute and a half after her last stamp. Only the stamp is
+-- shared with the other pilot members, never where she is in the app.
+alter table public.profiles add column if not exists last_seen_at timestamptz;
+
 -- In-app notifications. A comment, a hug on a post, or a private
 -- or group message creates one for the women it concerns, so a popup
 -- for everyone who already commented in the thread, so a popup jumps
@@ -542,9 +548,16 @@ drop policy if exists "unhug as self" on public.post_hugs;
 create policy "unhug as self" on public.post_hugs for delete to authenticated
   using (profile_id = public.my_profile_id());
 
+-- The creator must be able to read her brand new conversation before
+-- the member rows exist. Without created_by here, opening a private
+-- chat failed: the insert asked for the new row back, she was not a
+-- member yet, and row level security rolled the whole thing back, so
+-- tapping לדבר איתה or לכתוב לה never opened a chat. The member
+-- insert policy below also looks the conversation up through this
+-- policy, so it needs the same door.
 drop policy if exists "read own conversations" on public.conversations;
 create policy "read own conversations" on public.conversations for select to authenticated
-  using (public.is_member(id));
+  using (public.is_member(id) or created_by = public.my_profile_id());
 drop policy if exists "create conversation" on public.conversations;
 create policy "create conversation" on public.conversations for insert to authenticated
   with check (created_by = public.my_profile_id());

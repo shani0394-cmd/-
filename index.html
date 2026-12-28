@@ -151,6 +151,9 @@ img,svg{max-width:100%}
 @media (min-width:36rem){.modal-back{align-items:center}.modal-sheet{border-radius:28px}}
 .name-btn{font-weight:800;color:inherit;padding:0;text-align:right;min-height:0;text-decoration:underline;text-decoration-color:var(--accent2);text-decoration-thickness:2px;text-underline-offset:4px}
 .avatar-btn{padding:0;border-radius:999px;flex:none;min-height:0;line-height:0;box-shadow:0 0 0 2px rgba(109,40,184,.35)}
+.avatar-wrap{position:relative;display:inline-flex;flex:none;line-height:0}
+.presence-dot{position:absolute;right:-1px;bottom:-1px;border-radius:999px;border:2px solid #fff;background:#B9A8CC;pointer-events:none}
+.presence-dot.on{background:#22C55E}
 .profile-rows{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
 .profile-row{background:var(--bg);border-radius:1rem;padding:.7rem .9rem}
 .profile-row dt{font-size:.75rem;font-weight:800;color:var(--dim)}
@@ -374,15 +377,32 @@ function logo(size) {
     '<path fill="#F26D8D" d="M134 52c26 0 44 20 40 44-3 18-21 28-40 24 17-14 21-33 13-48-8-14-24-19-39-13 7-5 17-7 26-7z"/>' +
     '<path fill="url(#lz-wave)" d="M6 124c52-20 116 6 188-38C152 128 68 140 6 124z"/></svg>';
 }
+/* Green dot like Facebook: connected now, gray when she is not.
+   The app stamps last_seen_at quietly while it is open. */
+function isOnline(p) {
+  if (!p || !p.last_seen_at) return false;
+  const t = new Date(p.last_seen_at).getTime();
+  return !!t && Date.now() - t < 100000;
+}
+function presenceLabel(p) {
+  return isOnline(p) ? "מחוברת עכשיו" : "לא מחוברת עכשיו";
+}
 function avatar(p, size, plain) {
   const s = size || 44;
   const letter = esc(((p && p.alias) || "?").slice(0, 1));
   const color = esc((p && p.color) || "#9D4E63");
   const circle = '<span class="avatar" aria-hidden="true" style="width:' + s + "px;height:" + s +
     "px;background:" + color + ";font-size:" + Math.round(s * 0.42) + 'px">' + letter + "</span>";
-  if (!p || !p.id || plain) return circle;
+  let inner = circle;
+  if (isReal(p) && !p.removed) {
+    const d = Math.max(11, Math.round(s * 0.3));
+    inner = '<span class="avatar-wrap">' + circle +
+      '<span class="presence-dot' + (isOnline(p) ? " on" : "") +
+      '" aria-hidden="true" style="width:' + d + "px;height:" + d + 'px"></span></span>';
+  }
+  if (!p || !p.id || plain) return inner;
   return '<button type="button" class="avatar-btn" data-action="open-profile" data-id="' + p.id +
-    '" aria-label="הפרופיל של ' + esc(p.alias) + '">' + circle + "</button>";
+    '" aria-label="הפרופיל של ' + esc(p.alias) + ", " + presenceLabel(p) + '">' + inner + "</button>";
 }
 function nameBtn(p) {
   if (!p) return "משתתפת";
@@ -542,7 +562,8 @@ async function loadAll() {
     S.comments.map(c => c.id).join(","),
     S.hugs.length,
     S.profiles.map(p => p.id + (p.available_now ? "a" : "") +
-      (p.removed ? "r" : "")).join(","),
+      (p.removed ? "r" : "") +
+      (S.me && p.id !== S.me.id && isOnline(p) ? "o" : "")).join(","),
     S.messages.length,
     S.notifications.length
   ].join("|");
@@ -1026,7 +1047,10 @@ function messagesHtml() {
       html += avatar(other, 44) +
         '<div class="grow"><div>' + nameBtn(other) + "</div>" +
         '<div class="small muted">' +
-        (other.available_now ? "זמינה עכשיו לשיחה" : esc(other.stage)) +
+        '<span style="font-weight:800;color:' +
+        (isOnline(other) ? "#16A34A" : "var(--dim)") + '">' +
+        presenceLabel(other) + "</span>" +
+        (other.available_now ? " · זמינה לשיחה" : "") +
         " · ההתכתבות פרטית ורק שתיכן רואות אותה</div></div>";
     }
     html += '</div><div class="chat-box" id="chat-box">';
@@ -1059,8 +1083,10 @@ function messagesHtml() {
   const participants = S.profiles
     .filter(p => isReal(p) && !p.removed && p.id !== S.me.id)
     .sort((a, b) =>
+      Number(isOnline(b)) - Number(isOnline(a)) ||
       Number(!!b.available_now) - Number(!!a.available_now) ||
       String(a.alias).localeCompare(String(b.alias), "he"));
+  const onlineCount = participants.filter(p => isOnline(p)).length;
   const privateWith = {};
   S.convs.forEach(c => {
     if (c.kind !== "private") return;
@@ -1132,9 +1158,14 @@ function messagesHtml() {
     html += "</div>";
   }
 
-  html += '<div class="section-head"><h2>לכתוב למשתתפת</h2></div>' +
+  html += '<div class="section-head"><h2>מי באתר עכשיו</h2></div>' +
     '<p class="small muted" style="margin:0 0 .85rem;line-height:1.65">' +
-    "כל משתתפות הפיילוט כאן. ההתכתבות פרטית ורק שתיכן רואות אותה. " +
+    "כל משתתפות הפיילוט כאן. נקודה ירוקה אומרת שהיא מחוברת עכשיו, " +
+    "אפורה אומרת שלא. הרשימה מתעדכנת לבד. " +
+    (onlineCount > 0
+      ? "מחוברות עכשיו: " + onlineCount + ". "
+      : "אף אחת לא מחוברת כרגע. ") +
+    "לחיצה על לכתוב לה פותחת התכתבות פרטית שרק שתיכן רואות. " +
     "לחיצה על שם או תמונה פותחת פרופיל קצר.</p>";
   if (participants.length === 0) {
     html += '<div class="empty" style="margin-top:0">עוד לא הצטרפו משתתפות נוספות. ' +
@@ -1148,8 +1179,10 @@ function messagesHtml() {
         avatar(p, 48) +
         '<div class="grow"><div>' + nameBtn(p) +
         (p.is_admin ? ' <span class="badge">מנהלת הפיילוט</span>' : "") +
-        '</div><div class="small muted truncate" style="margin-top:.15rem">' +
-        (p.available_now ? "זמינה עכשיו לשיחה" : esc(p.stage)) +
+        '</div><div class="small truncate" style="margin-top:.15rem;font-weight:700;color:' +
+        (isOnline(p) ? "#16A34A" : "var(--dim)") + '">' +
+        presenceLabel(p) +
+        (p.available_now ? " · זמינה לשיחה" : "") +
         '</div></div>' +
         '<button class="btn-soft" data-action="start-chat" data-id="' + p.id +
         '" aria-label="' + (existing
@@ -1521,7 +1554,12 @@ function profileCardHtml() {
     demoBadge(p) +
     (p.is_admin ? ' <span class="badge">מנהלת הפיילוט</span>' : "") + "</h2>" +
     '<p class="muted" style="font-weight:700;margin:.2rem 0 0">' +
-    (p.available_now ? "זמינה עכשיו לשיחה" : esc(p.stage)) + "</p></div>" +
+    (isReal(p)
+      ? '<span style="color:' + (isOnline(p) ? "#16A34A" : "var(--dim)") +
+        ';font-weight:800">' + presenceLabel(p) + "</span>" +
+        (p.available_now ? " · זמינה לשיחה" : " · " + esc(p.stage))
+      : (p.available_now ? "זמינה עכשיו לשיחה" : esc(p.stage))) +
+    "</p></div>" +
     '<button class="icon-btn" data-action="close-profile" aria-label="סגירת הפרופיל" ' +
     'style="width:2.25rem;height:2.25rem;background:var(--surface2);color:var(--dim)">' +
     icon("x",16) + "</button></div>";
@@ -1609,6 +1647,25 @@ function render() {
 }
 
 /* ---------- פעולות ---------- */
+/* Quiet presence stamp so the others see her green dot while the app
+   is open. Fails silently until the updated SQL adds last_seen_at. */
+let lastBeatAt = 0;
+async function heartbeat() {
+  if (!S.me || S.screen !== "app" || document.hidden) return;
+  if (Date.now() - lastBeatAt < 30000) return;
+  lastBeatAt = Date.now();
+  try {
+    await patchRow("profiles", S.me.id,
+      { last_seen_at: new Date().toISOString() });
+  } catch (e) { /* הנקודה הירוקה תידלק אחרי הרצת ה SQL המעודכן */ }
+}
+function newUuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, ch => {
+    const r = Math.floor(Math.random() * 16);
+    return (ch === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
 async function ensurePrivateConv(otherId) {
   const existing = S.convs.find(c =>
     c.kind === "private" &&
@@ -1616,14 +1673,30 @@ async function ensurePrivateConv(otherId) {
     convMembers(c.id).includes(otherId));
   if (existing) return existing.id;
   const other = byId(otherId);
-  const conv = await insertRow("conversations", {
-    kind:"private", title: other ? other.alias : "", created_by: S.me.id
-  });
+  const title = other ? other.alias : "";
+  let convId = null;
+  try {
+    const conv = await insertRow("conversations", {
+      kind:"private", title: title, created_by: S.me.id
+    });
+    if (!conv || !conv.id) throw new Error("לא הצלחנו לפתוח שיחה. נסי שוב.");
+    convId = conv.id;
+  } catch (e) {
+    /* Before the updated SQL runs, row level security refuses to hand
+       the new conversation back because she is not a member yet, and
+       the chat never opened. Creating it with our own id and no row
+       back still works for the pilot admin, so Shani can talk right
+       after reuploading. Everyone else is fixed by the SQL rerun. */
+    if (!e || e.code !== "42501") throw e;
+    convId = newUuid();
+    await api("conversations", { method:"POST",
+      body:{ id: convId, kind:"private", title: title, created_by: S.me.id } });
+  }
   await api("conversation_members", { method:"POST", body:[
-    { conversation_id: conv.id, profile_id: S.me.id },
-    { conversation_id: conv.id, profile_id: otherId }
+    { conversation_id: convId, profile_id: S.me.id },
+    { conversation_id: convId, profile_id: otherId }
   ]});
-  return conv.id;
+  return convId;
 }
 async function joinPilot(alias) {
   await ensureAnonymousSession();
@@ -1643,6 +1716,7 @@ async function joinPilot(alias) {
   S.screen = S.me.removed ? "removed" : "app";
   S.tab = "home";
   render();
+  heartbeat();
   maybeShowNotifPopup();
   toast(S.me.is_admin
     ? "ברוכה הבאה שני. את מנהלת הפיילוט. עכשיו אפשר לשלוח את הקישור בוואטסאפ."
@@ -1990,6 +2064,7 @@ document.addEventListener("click", async e => {
 /* הודעות והתראות חדשות מופיעות לבד בלי לרענן את הדף */
 setInterval(async () => {
   if (S.screen !== "app" || document.hidden || S.busy) return;
+  heartbeat();
   const beforeContent = S.contentSig;
   try {
     await loadAll();
@@ -2021,10 +2096,12 @@ setInterval(async () => {
 
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden || S.screen !== "app" || S.busy) return;
+  lastBeatAt = 0; heartbeat();
   try { await loadAll(); render(); } catch (e) { /* נשארים עם מה שיש */ }
 });
 window.addEventListener("focus", async () => {
   if (S.screen !== "app" || S.busy) return;
+  heartbeat();
   try { await loadAll(); render(); } catch (e) { /* נשארים עם מה שיש */ }
 });
 
